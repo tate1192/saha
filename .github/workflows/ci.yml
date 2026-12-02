@@ -55,8 +55,8 @@ jobs:
 
   tests:
     name: Odoo 19 testleri
-    # ubuntu-26.04 imajinda wkhtmltopdf paketi yok; 22.04'te var
-    runs-on: ubuntu-22.04
+    # ubuntu-24.04: pg_dump 16 (postgres servisi 16) ve wkhtmltopdf paketi mevcut
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     services:
       postgres:
