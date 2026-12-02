@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [19.0]
+    branches: ["19.0"]
   workflow_dispatch:
 
 concurrency:
@@ -98,7 +98,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: tate1192/soft
-          ref: 19.0
+          ref: "19.0"
           path: addons/soft
       - name: Odoo 19 kaynagi
         run: git clone --depth 1 --branch 19.0 https://github.com/odoo/odoo.git odoo-src
