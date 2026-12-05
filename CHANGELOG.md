@@ -5,6 +5,25 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_pest_analysis: 19.0.1.0.1] — 2026-12-05 — (bu commit)
+
+### Pivot asset'i lazy bundle'a taşındı (web client beyaz sayfa düzeltmesi)
+
+- Odoo 19'da graph/pivot view kodu `web.assets_backend_lazy` bundle'ında;
+  `@web/views/pivot/*` import eden `pesticide_pivot.js` `web.assets_backend`
+  içindeydi. Eager bundle'da bu modüller tanımsız kaldığı için backend asset
+  yüklemesi kırılıyor ve modül kurulu her veritabanında web client boş
+  (sadece üst menü) açılıyordu.
+- Dosya `web.assets_backend_lazy` bundle'ına alındı; `pest_pesticide_pivot`
+  artık lazy bundle içinde kayıt oluyor.
+- Hata `-u field_operation_pest_analysis` sonrası tarayıcı konsolunda
+  "modules ... have not been defined: @web/views/pivot/pivot_model,
+  @web/views/pivot/pivot_view" olarak görünüyordu; düzeltmeden sonra kayboldu.
+
+**Doğrulama:** test_uzman kopyasında `-u` + servis restart sonrası
+`web.assets_backend_lazy.min.js` içinde `pest_pesticide_pivot` var,
+`web.assets_web.min.js` içinde yok; konsolda asset hatası yok.
+
 ## [field_operation_pest_analysis: 19.0.1.0.0] — 2026-12-03 — 997e893
 
 ### PR review revizyonu
