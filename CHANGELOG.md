@@ -5,6 +5,25 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_forms_mobile: 19.0.1.0.0] — 2026-12-05 — (bu commit)
+
+### Yeni modül: form-only mobil API (iş listesi olmadan kuyruk)
+
+- `saha-forms-mobile-app` istemcisi için düz form kuyruğu ucu:
+  `GET /api/mobile/v1/forms` — bearer token, form kaydı görünürlüğü aynı
+  record rule ile sınırlı (`team_leader_id = ben` veya `person_ids.user_id = ben`).
+- Parametreler: `status` (varsayılan `new,completed`), `q`, `limit` (varsayılan
+  30, üst 100), `offset`, `mine` (varsayılan 1; ofis `mine=0` ile tam kitabı okur).
+  Yanıt: `forms[]`, `total`, `counts` (durum başına), `has_more`.
+- `GET /api/mobile/v1/meta/forms-queue` istemcinin sunucuda bu yeteneği
+  görmesini sağlar (`app: forms`, modül sürümü, `features`).
+- Form okuma/kaydetme/imza/tamamla uçları `field_operation_mobile`'da kalıyor;
+  bu modül yalnızca form-only istemcinin giriş noktasını ekler (bağımlılık:
+  `field_operation_mobile`, `field_operation_forms`).
+- Doğrulama: `-i field_operation_forms_mobile --test-enable` ile 9 test
+  (kuyruk kapsamı, durum filtresi, arama, sayfalama, `mine=0`, yetkisiz 403,
+  meta sürümü).
+
 ## [field_operation_pest_analysis: 19.0.1.0.1] — 2026-12-05 — (bu commit)
 
 ### Pivot asset'i lazy bundle'a taşındı (web client beyaz sayfa düzeltmesi)
