@@ -5,6 +5,77 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_forms_mobile: 19.0.1.0.0] — 2026-12-05 — (bu commit)
+
+### Yeni modül: form-only mobil API (iş listesi olmadan kuyruk)
+
+- `saha-forms-mobile-app` istemcisi için düz form kuyruğu ucu:
+  `GET /api/mobile/v1/forms` — bearer token, form kaydı görünürlüğü aynı
+  record rule ile sınırlı (`team_leader_id = ben` veya `person_ids.user_id = ben`).
+- Parametreler: `status` (varsayılan `new,completed`), `q`, `limit` (varsayılan
+  30, üst 100), `offset`, `mine` (varsayılan 1; ofis `mine=0` ile tam kitabı okur).
+  Yanıt: `forms[]`, `total`, `counts` (durum başına), `has_more`.
+- `GET /api/mobile/v1/meta/forms-queue` istemcinin sunucuda bu yeteneği
+  görmesini sağlar (`app: forms`, modül sürümü, `features`).
+- Form okuma/kaydetme/imza/tamamla uçları `field_operation_mobile`'da kalıyor;
+  bu modül yalnızca form-only istemcinin giriş noktasını ekler (bağımlılık:
+  `field_operation_mobile`, `field_operation_forms`).
+- Doğrulama: `-i field_operation_forms_mobile --test-enable` ile 9 test
+  (kuyruk kapsamı, durum filtresi, arama, sayfalama, `mine=0`, yetkisiz 403,
+  meta sürümü).
+
+## [field_operation_pest_analysis: 19.0.1.0.1] — 2026-12-05 — (bu commit)
+
+### Pivot asset'i lazy bundle'a taşındı (web client beyaz sayfa düzeltmesi)
+
+- Odoo 19'da graph/pivot view kodu `web.assets_backend_lazy` bundle'ında;
+  `@web/views/pivot/*` import eden `pesticide_pivot.js` `web.assets_backend`
+  içindeydi. Eager bundle'da bu modüller tanımsız kaldığı için backend asset
+  yüklemesi kırılıyor ve modül kurulu her veritabanında web client boş
+  (sadece üst menü) açılıyordu.
+- Dosya `web.assets_backend_lazy` bundle'ına alındı; `pest_pesticide_pivot`
+  artık lazy bundle içinde kayıt oluyor.
+- Hata `-u field_operation_pest_analysis` sonrası tarayıcı konsolunda
+  "modules ... have not been defined: @web/views/pivot/pivot_model,
+  @web/views/pivot/pivot_view" olarak görünüyordu; düzeltmeden sonra kayboldu.
+
+**Doğrulama:** test_uzman kopyasında `-u` + servis restart sonrası
+`web.assets_backend_lazy.min.js` içinde `pest_pesticide_pivot` var,
+`web.assets_web.min.js` içinde yok; konsolda asset hatası yok.
+
+## [field_operation_pest_analysis: 19.0.1.0.0] — 2026-12-03 — 997e893
+
+### PR review revizyonu
+
+- Recurrence ve geçmiş sorguları `_read_group` ile toplandı; tüm operasyon
+  kayıtlarını Python'a alma kaldırıldı.
+- Müşterisiz servisler `without_partner` sayacı ve PDF dipnotuyla ayrıldı.
+- Analiz pivot/graph'larında sentetik sample verisi kapatıldı.
+- Pest türü toplamları dönem `_read_group` sonucundan türetildi.
+- Boş müşteri ve örnek veri davranışı için regresyon kapsamı genişletildi.
+
+**Doğrulama:** `pest_analysis_pr_review2`: `0 failed, 0 error(s) of 18 tests`.
+
+## [field_operation_pest_analysis: 19.0.1.0.0] — 2026-12-03 — 08a1956
+
+### Pest trend analizi repoya alındı
+
+- Salt-okunur pest servis/tür pivot-graph-list analizleri, pestisit tüketimi,
+  veri kalitesi ekranı ve dönemsel PDF trend raporu eklendi.
+- v19'da geçersiz `id` ölçüleri built-in count ölçüsüne çevrildi; graph
+  group-by context anahtarı düzeltildi.
+- Kısmi tarih aralıklarında son çeyreğin düşmesi önlendi.
+- Pestisit tüketimi `product_id + product_uom` bazında gruplandı; ürün/kök
+  seviyesindeki karışık birimli alt toplamlar kaldırıldı.
+- Analiz formu iş akışı ve smart button'ları taşımayan bağımsız read-only form
+  olarak tanımlandı; list/pivot/graph/form action bağları açık hale getirildi.
+- Core pivot/graph varsayılanlarını korumak için view priority ayarlandı.
+
+**Doğrulama:** temiz `pest_analysis_pr_release` kurulumu ve güncellemesi
+`0 failed, 0 error(s) of 17 tests`; HOOT `Passed 3 tests (17 assertions)`;
+33 modüllük suite `0 failed, 0 error(s) of 514 tests`. Pre-commit, Ruff,
+AST/XML ve JS syntax kontrolleri geçti.
+
 ## [Modül ikonları] — 2026-12-01
 
 ### Modül ikonları ayrıştırıldı ve eksikler tamamlandı
