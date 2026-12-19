@@ -19,6 +19,12 @@
               action="action_field_operation_pest_ipm_stations"
               sequence="20"/>
 
+    <menuitem id="menu_field_operation_pest_ipm_checks"
+              name="Station Checks"
+              parent="menu_field_operation_pest_ipm"
+              action="action_field_operation_pest_ipm_checks"
+              sequence="25"/>
+
     <menuitem id="menu_field_operation_pest_ipm_detections"
               name="IPM Detections"
               parent="menu_field_operation_pest_ipm"

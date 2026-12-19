@@ -1,6 +1,3 @@
-# Translation of Odoo Server.
-# This file contains the translation of the following modules:
-# 	* field_operation_pest_ipm
 #
 msgid ""
 msgstr ""
@@ -90,6 +87,31 @@ msgstr "<strong>Tesisler:</strong>"
 msgid "<strong>Stations:</strong>"
 msgstr "<strong>İstasyonlar:</strong>"
 
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
+msgid "A clear check cannot have linked detections."
+msgstr "Temiz (aktivite yok) bir muayeneye tespit bağlanamaz."
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "A closed action needs a closing date."
+msgstr "Kapanmış aksiyon için kapanış tarihi gerekir."
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "A completed or verified action needs a root cause."
+msgstr "Tamamlanmış veya doğrulanmış aksiyon için kök neden gerekir."
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "A detection cannot be linked to a clear station check."
+msgstr ""
+"Bir tespit, aktivite yok olarak işaretlenmiş istasyon muayenesine "
+"bağlanamaz."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_station_name_uniq
@@ -103,9 +125,28 @@ msgid "A pest type cannot be its own parent."
 msgstr "Bir zararlı türü kendi üst türü olamaz."
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
+msgid ""
+"A pest type without a specific line uses the\n"
+"                                    station default threshold mode and value."
+msgstr ""
+"Özel satırı olmayan zararlı türü, istasyonun varsayılan eşik modunu ve "
+"değerini kullanır."
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_site_partner_name_active_uniq
 msgid "A site with this name already exists for the customer!"
 msgstr "Bu müşteri için aynı adla bir tesis zaten var!"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_check_name_uniq
+msgid "A station check with this reference already exists!"
+msgstr "Bu referansla bir istasyon muayenesi zaten var!"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_station_threshold_station_pest_type_uniq
+msgid "A threshold for this pest type already exists on the station!"
+msgstr "Bu zararlı türü için istasyonda zaten bir eşik var!"
 
 #. module: field_operation_pest_ipm
 #. odoo-python
@@ -113,7 +154,9 @@ msgstr "Bu müşteri için aynı adla bir tesis zaten var!"
 msgid ""
 "A verified action needs a verification date, verifier and effectiveness "
 "result."
-msgstr "Doğrulanmış aksiyon için doğrulama tarihi, doğrulayan ve etkinlik sonucu gerekir."
+msgstr ""
+"Doğrulanmış aksiyon için doğrulama tarihi, doğrulayan ve etkinlik sonucu "
+"gerekir."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__action_plan
@@ -139,13 +182,29 @@ msgid ""
 "· Done: %(done)s · Verified: %(verified)s · Cancelled: %(cancelled)s · "
 "Effective: %(effective)s · Not Effective: %(not_effective)s · Pending "
 "verification: %(pending)s · Overdue: %(overdue)s"
-msgstr "Kapsamdaki aksiyon: %(total)s · Açık: %(open)s · Devam Ediyor: %(in_progress)s · Tamamlandı: %(done)s · Doğrulandı: %(verified)s · İptal: %(cancelled)s · Etkin: %(effective)s · Etkin Değil: %(not_effective)s · Doğrulama Bekliyor: %(pending)s · Gecikmiş: %(overdue)s"
+msgstr ""
+"Kapsamdaki aksiyon: %(total)s · Açık: %(open)s · Devam Ediyor: "
+"%(in_progress)s · Tamamlandı: %(done)s · Doğrulandı: %(verified)s · İptal: "
+"%(cancelled)s · Etkin: %(effective)s · Etkin Değil: %(not_effective)s · "
+"Doğrulama Bekliyor: %(pending)s · Gecikmiş: %(overdue)s"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__active
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__active
 msgid "Active"
 msgstr "Aktif"
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid "Active Stations"
+msgstr "Aktif İstasyonlar"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__result__activity
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "Activity Found"
+msgstr "Aktivite Var"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__activity_threshold
@@ -159,6 +218,7 @@ msgstr "Aktivite Trendi (Dönem Başına Zararlı Adedi)"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_station_activity_threshold_positive
+#: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_station_threshold_activity_thresh_d050c5cd
 msgid "Activity threshold cannot be negative!"
 msgstr "Aktivite eşiği negatif olamaz!"
 
@@ -185,6 +245,11 @@ msgstr "Tüm zararlı türleri"
 msgid "All sites"
 msgstr "Tüm tesisler"
 
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "An open or in-progress action cannot have a closing date."
+msgstr "Açık veya devam eden aksiyonun kapanış tarihi olamaz."
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_site_form
@@ -198,6 +263,11 @@ msgid "Avg per Station"
 msgstr "İstasyon Başına Ort."
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__bait_consumption
+msgid "Bait Consumption"
+msgstr "Yem Tüketimi"
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__station_type__bait
 msgid "Bait Station"
 msgstr "Yem İstasyonu"
@@ -208,9 +278,17 @@ msgstr "Yem İstasyonu"
 msgid ""
 "Bar height = total pest count per period; bars marked * (amber) show periods"
 " with detections above their station threshold (peak: %(peak)s)."
-msgstr "Çubuk yüksekliği dönem başına toplam zararlı adedidir; * ile işaretli (sarı) çubuklar eşiği aşan tespiti olan dönemleri gösterir (tepe: %(peak)s)."
+msgstr ""
+"Çubuk yüksekliği dönem başına toplam zararlı adedidir; * ile işaretli (sarı)"
+" çubuklar eşiği aşan tespiti olan dönemleri gösterir (tepe: %(peak)s)."
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__biological
+msgid "Biological Control"
+msgstr "Biyolojik Mücadele"
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_form
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_site_form
 msgid "CAPA"
 msgstr "CAPA"
@@ -222,8 +300,10 @@ msgstr "CAPA Aksiyonu"
 
 #. module: field_operation_pest_ipm
 #. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_site.py:0
 #: model:ir.actions.act_window,name:field_operation_pest_ipm.action_field_operation_pest_ipm_capas
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__capa_ids
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__capa_count
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__capa_ids
 #: model:ir.ui.menu,name:field_operation_pest_ipm.menu_field_operation_pest_ipm_capas
@@ -231,6 +311,11 @@ msgstr "CAPA Aksiyonu"
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_capa_search
 msgid "CAPA Actions"
 msgstr "CAPA Aksiyonları"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__capa_count
+msgid "CAPA Count"
+msgstr "CAPA Sayısı"
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_ipm_report_wizard_form
@@ -248,6 +333,27 @@ msgid "Catch Analysis by Station Type"
 msgstr "İstasyon Tipine Göre Yakalama Analizi"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__check_count
+msgid "Check Count"
+msgstr "Muayene Sayısı"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__check_date
+msgid "Check Date"
+msgstr "Muayene Tarihi"
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
+msgid "Checks"
+msgstr "Muayeneler"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__chemical
+msgid "Chemical Control"
+msgstr "Kimyasal Mücadele"
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Closed"
 msgstr "Kapanış"
@@ -259,9 +365,11 @@ msgstr "Kapanış Tarihi"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__company_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__company_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__company_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__company_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__company_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__company_id
 msgid "Company"
 msgstr "Firma"
 
@@ -282,9 +390,42 @@ msgid "Count"
 msgstr "Adet"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__threshold_mode__limit
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__threshold_mode__limit
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station_threshold__threshold_mode__limit
+msgid "Count Limit"
+msgstr "Sayı Limiti"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station_threshold__threshold_mode
+msgid ""
+"Count limit flags counts above the threshold, zero tolerance flags any "
+"detection, and monitoring only never raises a threshold flag."
+msgstr ""
+"Sayı limiti eşiğin üzerindeki adetleri, sıfır tolerans her tespiti "
+"işaretler; sadece izleme modu hiçbir zaman eşik aşımı üretmez."
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid "Coverage (%)"
+msgstr "Kapsama (%)"
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_form
+msgid "Create CAPA"
+msgstr "CAPA Oluştur"
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "Create CAPA Action"
+msgstr "CAPA Aksiyonu Oluştur"
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.actions.act_window,help:field_operation_pest_ipm.action_field_operation_pest_ipm_sites
 msgid "Create a customer site to place the IPM monitoring stations."
-msgstr "IPM izleme istasyonlarını yerleştirmek için bir müşteri tesisi oluşturun."
+msgstr ""
+"IPM izleme istasyonlarını yerleştirmek için bir müşteri tesisi oluşturun."
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.actions.act_window,help:field_operation_pest_ipm.action_field_operation_pest_ipm_stations
@@ -293,24 +434,29 @@ msgstr "Tesis için bir izleme istasyonu oluşturun."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__create_uid
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__create_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__create_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__create_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__create_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__create_uid
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__create_uid
 msgid "Created by"
 msgstr "Oluşturan"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__create_date
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__create_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__create_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__create_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__create_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__create_date
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__create_date
 msgid "Created on"
 msgstr "Oluşturulma"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__partner_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__partner_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__partner_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__partner_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__partner_id
@@ -332,9 +478,38 @@ msgid "Customers"
 msgstr "Müşteriler"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__damage
+msgid "Damage"
+msgstr "Hasar"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__station_condition__damaged
+msgid "Damaged"
+msgstr "Hasarlı"
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Date"
 msgstr "Tarih"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__dead
+msgid "Dead Pest"
+msgstr "Ölü Zararlı"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__threshold_mode
+msgid "Default Threshold Mode"
+msgstr "Varsayılan Eşik Modu"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station__activity_threshold
+msgid ""
+"Default maximum allowed count when the threshold mode is Count Limit. Zero "
+"tolerance flags any detection; monitoring only never raises a flag."
+msgstr ""
+"Eşik modu Sayı Limiti iken izin verilen en yüksek adet. Sıfır tolerans her "
+"tespiti işaretler; sadece izleme modu hiçbir zaman aşım üretmez."
 
 #. module: field_operation_pest_ipm
 #. odoo-python
@@ -344,6 +519,7 @@ msgid "Detection"
 msgstr "Tespit"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__detection_count
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__detection_count
 msgid "Detection Count"
 msgstr "Tespit Sayısı"
@@ -361,27 +537,25 @@ msgstr "Tespit adedi sıfırdan büyük olmalıdır."
 
 #. module: field_operation_pest_ipm
 #. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__detection_ids
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__detection_count
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__detection_ids
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_form
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
 msgid "Detections"
 msgstr "Tespitler"
 
 #. module: field_operation_pest_ipm
-#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station__activity_threshold
-msgid ""
-"Detections with a count above this threshold are flagged. Zero flags any "
-"detection."
-msgstr "Adedi bu eşiğin üzerinde olan tespitler işaretlenir. Sıfır, her tespiti işaretler."
-
-#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__display_name
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__display_name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__display_name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__display_name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__display_name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__display_name
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__display_name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_type__display_name
 msgid "Display Name"
 msgstr "Görünen Ad"
@@ -390,6 +564,11 @@ msgstr "Görünen Ad"
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__state__done
 msgid "Done"
 msgstr "Tamamlandı"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__droppings
+msgid "Droppings"
+msgstr "Dışkı"
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
@@ -405,6 +584,20 @@ msgstr "Termin Tarihi"
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__effectiveness__effective
 msgid "Effective"
 msgstr "Etkin"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__activity_threshold
+msgid ""
+"Effective activity threshold at the time the detection was recorded; later "
+"station or pest type threshold changes do not rewrite history."
+msgstr ""
+"Tespit kaydedildiğinde yürürlükte olan etkin eşik; istasyon veya zararlı "
+"türü eşiğinin sonradan değişmesi geçmişi bozmaz."
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__threshold_mode
+msgid "Effective threshold mode at the time the detection was recorded."
+msgstr "Tespit kaydedildiğinde yürürlükte olan eşik modu."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__effectiveness
@@ -423,12 +616,19 @@ msgstr "Etkinlik Doğrulaması"
 msgid ""
 "Effectiveness verification needs the verification date, verifier and result "
 "together."
-msgstr "Etkinlik doğrulaması; doğrulama tarihi, doğrulayan ve sonucun birlikte girilmesini gerektirir."
+msgstr ""
+"Etkinlik doğrulaması; doğrulama tarihi, doğrulayan ve sonucun birlikte "
+"girilmesini gerektirir."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__date_to
 msgid "End Date"
 msgstr "Bitiş Tarihi"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__exclusion
+msgid "Exclusion / Proofing"
+msgstr "Dışlama / Kanıtlayıcı Önlem"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model,name:field_operation_pest_ipm.model_field_operation_pest_type
@@ -439,6 +639,11 @@ msgstr "Saha Operasyonu Zararlı Türü"
 #: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__operation_id
 msgid "Field operation during which the detection was recorded."
 msgstr "Tespitin kaydedildiği saha operasyonu."
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_check__operation_id
+msgid "Field operation during which the station was checked."
+msgstr "İstasyonun kontrol edildiği saha operasyonu."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__floor_plan
@@ -468,13 +673,21 @@ msgstr "İstasyonun tesis kat planı üzerindeki yatay konumu, yüzde olarak."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_type__id
 msgid "ID"
 msgstr "ID"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__action_category
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_capa_search
+msgid "IPM Action Category"
+msgstr "IPM Müdahale Kategorisi"
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_form
@@ -515,25 +728,54 @@ msgid "IPM Trend Report"
 msgstr "IPM Trend Raporu"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_capa__action_category
+msgid ""
+"IPM measure hierarchy: prevention and exclusion first, chemical control as "
+"the last resort."
+msgstr ""
+"IPM müdahale hiyerarşisi: önce önleme ve dışlama, son çare olarak kimyasal "
+"mücadele."
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__state__in_progress
 msgid "In Progress"
 msgstr "Devam Ediyor"
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid "Inspected Stations"
+msgstr "Kontrol Edilen İstasyonlar"
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid "Inspection Coverage"
+msgstr "Muayene Kapsaması"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__user_id
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "Inspector"
+msgstr "Denetçi"
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__write_uid
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__write_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__write_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__write_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__write_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__write_uid
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__write_uid
 msgid "Last Updated by"
 msgstr "Son Güncelleyen"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__write_date
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__write_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__write_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__write_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__write_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__write_date
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__write_date
 msgid "Last Updated on"
 msgstr "Son Güncelleme"
 
@@ -541,6 +783,12 @@ msgstr "Son Güncelleme"
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__latitude
 msgid "Latitude"
 msgstr "Enlem"
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "Latitude must be between -90 and 90."
+msgstr "Enlem -90 ile 90 arasında olmalıdır."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__partner_ids
@@ -552,7 +800,9 @@ msgstr "Tüm müşteriler için boş bırakın."
 msgid ""
 "Leave empty to report every pest type. Selecting a parent pest type includes"
 " its subtypes."
-msgstr "Tüm zararlı türleri için boş bırakın. Bir üst tür seçmek alt türlerini de kapsar."
+msgstr ""
+"Tüm zararlı türleri için boş bırakın. Bir üst tür seçmek alt türlerini de "
+"kapsar."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__site_ids
@@ -565,6 +815,11 @@ msgid "Light Trap"
 msgstr "Işık Kapanı"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__live
+msgid "Live Pest"
+msgstr "Canlı Zararlı"
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__location
 msgid "Location"
 msgstr "Konum"
@@ -575,14 +830,47 @@ msgid "Longitude"
 msgstr "Boylam"
 
 #. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "Longitude must be between -180 and 180."
+msgstr "Boylam -180 ile 180 arasında olmalıdır."
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__severity__low
 msgid "Low"
 msgstr "Düşük"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station_threshold__activity_threshold
+msgid "Maximum allowed count when the threshold mode is Count Limit."
+msgstr "Eşik modu Sayı Limiti iken izin verilen en yüksek adet."
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__mechanical
+msgid "Mechanical / Physical Control"
+msgstr "Mekanik / Fiziksel Mücadele"
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__severity__medium
 msgid "Medium"
 msgstr "Orta"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__station_condition__missing
+msgid "Missing"
+msgstr "Kayıp"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__monitoring
+msgid "Monitoring / Training"
+msgstr "İzleme / Eğitim"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__threshold_mode__monitor
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__threshold_mode__monitor
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station_threshold__threshold_mode__monitor
+msgid "Monitoring Only"
+msgstr "Sadece İzleme"
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
@@ -607,11 +895,50 @@ msgid "Month"
 msgstr "Ay"
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "Needs Attention"
+msgstr "İlgi Gerekiyor"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__station_condition__needs_cleaning
+msgid "Needs Cleaning"
+msgstr "Temizlik Gerekli"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__nest
+msgid "Nest"
+msgstr "Yuva"
+
+#. module: field_operation_pest_ipm
 #. odoo-python
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
 msgid "New"
 msgstr "Yeni"
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
+msgid "New Check"
+msgstr "Yeni Muayene"
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
+msgid "New Station Check"
+msgstr "Yeni İstasyon Muayenesi"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__next_check_date
+msgid "Next Check"
+msgstr "Sonraki Muayene"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__result__clear
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "No Activity"
+msgstr "Aktivite Yok"
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
@@ -654,6 +981,7 @@ msgid "Not Effective"
 msgstr "Etkin Değil"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__note
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__note
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__note
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__note
@@ -666,6 +994,16 @@ msgstr "Notlar"
 #: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__count
 msgid "Number of pests observed at the station."
 msgstr "İstasyonda gözlemlenen zararlı sayısı."
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__station_condition__ok
+msgid "OK"
+msgstr "Sağlam"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__observation_type
+msgid "Observation Type"
+msgstr "Gözlem Türü"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__state__open
@@ -688,6 +1026,13 @@ msgid "Opened On"
 msgstr "Açılış Tarihi"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__check_id
+msgid "Optional routine check during which the detection was found."
+msgstr "Tespitin bulunduğu rutin istasyon muayenesi (isteğe bağlı)."
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__other
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__other
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__station_type__other
 msgid "Other"
 msgstr "Diğer"
@@ -714,7 +1059,8 @@ msgstr "Üst Tür"
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_type__parent_id
 msgid "Parent pest type; subtype rows roll up under this type in reports."
-msgstr "Üst zararlı türü; alt tür satırları raporlarda bu tür altında toplanır."
+msgstr ""
+"Üst zararlı türü; alt tür satırları raporlarda bu tür altında toplanır."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__effectiveness__pending
@@ -722,6 +1068,7 @@ msgid "Pending"
 msgstr "Bekliyor"
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_search
 msgid "Period"
 msgstr "Dönem"
@@ -755,6 +1102,11 @@ msgid "Pest Control Monitoring Station"
 msgstr "Zararlı Kontrol İzleme İstasyonu"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model,name:field_operation_pest_ipm.model_field_operation_pest_check
+msgid "Pest Control Station Check"
+msgstr "Haşere Kontrol İstasyon Muayenesi"
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Pest Count"
 msgstr "Zararlı Adedi"
@@ -777,15 +1129,27 @@ msgstr "Zararlı IPM Trendi"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__pest_type_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__pest_type_id
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_search
 msgid "Pest Type"
 msgstr "Zararlı Türü"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model,name:field_operation_pest_ipm.model_field_operation_pest_station_threshold
+msgid "Pest Type Activity Threshold"
+msgstr "Zararlı Türü Aktivite Eşiği"
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Pest Type Distribution"
 msgstr "Zararlı Türü Dağılımı"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__threshold_ids
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
+msgid "Pest Type Thresholds"
+msgstr "Zararlı Türü Eşikleri"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__pest_type_ids
@@ -797,7 +1161,14 @@ msgstr "Zararlı Türleri"
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_type.py:0
 msgid ""
 "Pest subtypes are limited to two levels: a subtype cannot have subtypes."
-msgstr "Zararlı alt türleri iki seviyeyle sınırlıdır: bir alt türün alt türü olamaz."
+msgstr ""
+"Zararlı alt türleri iki seviyeyle sınırlıdır: bir alt türün alt türü olamaz."
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__pesticide_ids
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_form
+msgid "Pesticide Applications"
+msgstr "Biyosidal Uygulamalar"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__station_type__pheromone
@@ -805,6 +1176,7 @@ msgid "Pheromone Trap"
 msgstr "Feromon Kapanı"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__photo
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__photo
 msgid "Photo"
 msgstr "Fotoğraf"
@@ -818,6 +1190,11 @@ msgstr "Konum X (%)"
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__position_y
 msgid "Position Y (%)"
 msgstr "Konum Y (%)"
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid "Positive Checks (%)"
+msgstr "Pozitif Muayene (%)"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_type__preventive
@@ -875,12 +1252,20 @@ msgstr "Öneri"
 msgid ""
 "Record a corrective or preventive action for an IPM finding and verify its "
 "effectiveness."
-msgstr "Bir IPM bulgusu için düzeltici veya önleyici aksiyon kaydedin ve etkinliğini doğrulayın."
+msgstr ""
+"Bir IPM bulgusu için düzeltici veya önleyici aksiyon kaydedin ve etkinliğini"
+" doğrulayın."
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.actions.act_window,help:field_operation_pest_ipm.action_field_operation_pest_ipm_detections
 msgid "Record pest detections found on the monitoring stations."
 msgstr "İzleme istasyonlarında bulunan zararlı tespitlerini kaydedin."
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.actions.act_window,help:field_operation_pest_ipm.action_field_operation_pest_ipm_checks
+msgid "Record routine station checks, including zero-activity visits."
+msgstr ""
+"Sıfır aktiviteli ziyaretler dahil rutin istasyon muayenelerini kaydedin."
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
@@ -889,6 +1274,7 @@ msgstr "Referans"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__name
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__name
 msgid "Reference"
 msgstr "Referans"
@@ -901,9 +1287,30 @@ msgid "Responsible"
 msgstr "Sorumlu"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__result
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_form
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "Result"
+msgstr "Sonuç"
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__root_cause
 msgid "Root Cause"
 msgstr "Kök Neden"
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid ""
+"Routine station checks in the period; coverage compares inspected stations "
+"with active stations in the selected customer/site scope."
+msgstr ""
+"Dönemdeki rutin istasyon muayeneleri; kapsama, seçili müşteri/tesis "
+"kapsamındaki aktif istasyonlarla kontrol edilen istasyonları karşılaştırır."
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__sanitation
+msgid "Sanitation / Housekeeping"
+msgstr "Sanitasyon / Hijyen"
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_footer
@@ -916,6 +1323,7 @@ msgid "Scope"
 msgstr "Kapsam"
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__operation_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__operation_id
 msgid "Service"
 msgstr "Servis"
@@ -935,7 +1343,8 @@ msgstr "Pay (%)"
 #. odoo-python
 #: code:addons/field_operation_pest_ipm/wizard/pest_ipm_report_wizard.py:0
 msgid "Showing the latest %(shown)s of %(total)s CAPA actions in scope."
-msgstr "Kapsamdaki %(total)s CAPA aksiyonundan en son %(shown)s tanesi gösteriliyor."
+msgstr ""
+"Kapsamdaki %(total)s CAPA aksiyonundan en son %(shown)s tanesi gösteriliyor."
 
 #. module: field_operation_pest_ipm
 #. odoo-python
@@ -943,7 +1352,9 @@ msgstr "Kapsamdaki %(total)s CAPA aksiyonundan en son %(shown)s tanesi gösteril
 msgid ""
 "Showing the latest %(shown)s of %(total)s detections above their station "
 "threshold."
-msgstr "İstasyon eşiğini aşan %(total)s tespitin en güncel %(shown)s tanesi gösteriliyor."
+msgstr ""
+"İstasyon eşiğini aşan %(total)s tespitin en güncel %(shown)s tanesi "
+"gösteriliyor."
 
 #. module: field_operation_pest_ipm
 #. odoo-python
@@ -951,14 +1362,18 @@ msgstr "İstasyon eşiğini aşan %(total)s tespitin en güncel %(shown)s tanesi
 msgid ""
 "Showing the top %(shown)s of %(total)s sites with detections above their "
 "station threshold."
-msgstr "Eşiği aşan tespiti olan %(total)s tesisten en üst %(shown)s tanesi gösteriliyor."
+msgstr ""
+"Eşiği aşan tespiti olan %(total)s tesisten en üst %(shown)s tanesi "
+"gösteriliyor."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__site_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__site_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__site_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__site_id
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_capa_search
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_search
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_search
 msgid "Site"
@@ -977,7 +1392,9 @@ msgstr "Tesis adresi veya tesis açıklaması."
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_site__floor_plan
 msgid "Site sketch or floor plan used to place the monitoring stations."
-msgstr "İzleme istasyonlarını yerleştirmek için kullanılan tesis krokisi veya kat planı."
+msgstr ""
+"İzleme istasyonlarını yerleştirmek için kullanılan tesis krokisi veya kat "
+"planı."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__site_ids
@@ -998,7 +1415,8 @@ msgstr "CAPA aksiyonu olan tesisler silinemez; tesis yerine arşivleyin."
 msgid ""
 "Sites that still own monitoring stations cannot be deleted; archive the site"
 " instead."
-msgstr "İzleme istasyonu bulunan tesisler silinemez; bunun yerine tesisi arşivleyin."
+msgstr ""
+"İzleme istasyonu bulunan tesisler silinemez; bunun yerine tesisi arşivleyin."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__date_from
@@ -1007,11 +1425,36 @@ msgstr "Başlangıç Tarihi"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__station_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__station_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__station_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__station_id
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_search
 msgid "Station"
 msgstr "İstasyon"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__check_id
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_form
+msgid "Station Check"
+msgstr "İstasyon Muayenesi"
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
+#: model:ir.actions.act_window,name:field_operation_pest_ipm.action_field_operation_pest_ipm_checks
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__check_ids
+#: model:ir.ui.menu,name:field_operation_pest_ipm.menu_field_operation_pest_ipm_checks
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_list
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "Station Checks"
+msgstr "İstasyon Muayeneleri"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__station_condition
+msgid "Station Condition"
+msgstr "İstasyon Durumu"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__station_type
@@ -1019,13 +1462,6 @@ msgstr "İstasyon"
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_search
 msgid "Station Type"
 msgstr "İstasyon Tipi"
-
-#. module: field_operation_pest_ipm
-#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__activity_threshold
-msgid ""
-"Station activity threshold at the time the detection was recorded; later "
-"station threshold changes do not rewrite history."
-msgstr "Tespitin kaydedildiği andaki istasyon aktivite eşiği; sonraki eşik değişiklikleri geçmişi değiştirmez."
 
 #. module: field_operation_pest_ipm
 #. odoo-python
@@ -1046,11 +1482,26 @@ msgid "Stations Affected"
 msgstr "Etkilenen İstasyon"
 
 #. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
+msgid ""
+"Stations that still have detections, checks or CAPA actions cannot be "
+"deleted; archive the station instead."
+msgstr ""
+"Tespiti, muayenesi veya CAPA aksiyonu olan istasyonlar silinemez; bunun "
+"yerine istasyonu arşivleyin."
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__state
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_capa_search
 msgid "Status"
 msgstr "Durum"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__storage
+msgid "Storage / Habitat Management"
+msgstr "Depolama / Habitat Düzenlemesi"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_type__child_ids
@@ -1098,9 +1549,40 @@ msgstr "Bitiş tarihi başlangıç tarihinden önce olamaz."
 
 #. module: field_operation_pest_ipm
 #. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
 msgid "The linked service must be a pest control service."
 msgstr "Bağlanan servis bir haşere kontrol servisi olmalıdır."
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
+msgid "The linked service must belong to the same company as the check."
+msgstr "Bağlanan servis, muayeneyle aynı şirkete ait olmalıdır."
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "The linked service must belong to the same company as the detection."
+msgstr "Bağlanan servis, tespitle aynı şirkete ait olmalıdır."
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
+msgid "The linked service must belong to the same customer as the check."
+msgstr "Bağlanan servis, muayeneyle aynı müşteriye ait olmalıdır."
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "The linked service must belong to the same customer as the detection."
+msgstr "Bağlanan servis, tespitle aynı müşteriye ait olmalıdır."
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
+msgid "The next check date cannot be before the check date."
+msgstr "Sonraki muayene tarihi muayene tarihinden önce olamaz."
 
 #. module: field_operation_pest_ipm
 #. odoo-python
@@ -1108,7 +1590,16 @@ msgstr "Bağlanan servis bir haşere kontrol servisi olmalıdır."
 msgid ""
 "The selected range produces %(count)s period columns; the report table fits "
 "at most %(max)s. Choose a shorter range or a coarser grouping."
-msgstr "Seçilen aralık %(count)s dönem sütunu üretiyor; rapor tablosuna en fazla %(max)s sütun sığar. Daha kısa bir aralık ya da daha kaba bir gruplama seçin."
+msgstr ""
+"Seçilen aralık %(count)s dönem sütunu üretiyor; rapor tablosuna en fazla "
+"%(max)s sütun sığar. Daha kısa bir aralık ya da daha kaba bir gruplama "
+"seçin."
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "The station check must belong to the same station."
+msgstr "İstasyon muayenesi aynı istasyona ait olmalıdır."
 
 #. module: field_operation_pest_ipm
 #. odoo-python
@@ -1119,11 +1610,18 @@ msgstr "İstasyon seçilen tesise ait olmalıdır."
 #. module: field_operation_pest_ipm
 #. odoo-python
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "The verification date cannot be before the closing date."
+msgstr "Doğrulama tarihi kapanış tarihinden önce olamaz."
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
 msgid "The verification date cannot be before the opening date."
 msgstr "Doğrulama tarihi açılış tarihinden önce olamaz."
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__activity_threshold
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__activity_threshold
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Threshold"
 msgstr "Eşik"
@@ -1134,6 +1632,26 @@ msgstr "Eşik"
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Threshold Exceeded"
 msgstr "Eşik Aşıldı"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__threshold_mode
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__threshold_mode
+msgid "Threshold Mode"
+msgstr "Eşik Modu"
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "Threshold exceedance on %(station)s: %(pest)s (%(count)s)"
+msgstr "%(station)s istasyonunda eşik aşımı: %(pest)s (%(count)s)"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station__threshold_mode
+msgid ""
+"Threshold rule used unless the pest type has a station-specific threshold "
+"line."
+msgstr ""
+"Zararlı türünün istasyona özel eşik satırı yoksa kullanılan eşik kuralı."
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_capa_form
@@ -1149,6 +1667,11 @@ msgstr "Kök Türler"
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Total"
 msgstr "Toplam"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__track
+msgid "Tracks"
+msgstr "İzler"
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
@@ -1182,6 +1705,20 @@ msgid "Vertical position of the station on the site floor plan, in percent."
 msgstr "İstasyonun tesis kat planı üzerindeki dikey konumu, yüzde olarak."
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_form
+msgid "Visit"
+msgstr "Ziyaret"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__observation_type
+msgid ""
+"What was actually observed: a live or dead pest, droppings, tracks, damage, "
+"bait consumption or a nest."
+msgstr ""
+"Gerçekte gözlemlenen şey: canlı veya ölü zararlı, dışkı, iz, hasar, yem "
+"tüketimi veya yuva."
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Worst Count / Threshold"
 msgstr "En Kötü Adet / Eşik"
@@ -1190,6 +1727,13 @@ msgstr "En Kötü Adet / Eşik"
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_ipm_wizard__group_by__year
 msgid "Year"
 msgstr "Yıl"
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__threshold_mode__zero
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__threshold_mode__zero
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station_threshold__threshold_mode__zero
+msgid "Zero Tolerance"
+msgstr "Sıfır Tolerans"
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station__location
@@ -1205,57 +1749,3 @@ msgstr "ör. Fabrika A"
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "on"
 msgstr "tarihinde"
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
-msgid "The linked service must belong to the same customer as the detection."
-msgstr "Bağlanan servis, tespitle aynı müşteriye ait olmalıdır."
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
-msgid "The linked service must belong to the same company as the detection."
-msgstr "Bağlanan servis, tespitle aynı şirkete ait olmalıdır."
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
-msgid "Latitude must be between -90 and 90."
-msgstr "Enlem -90 ile 90 arasında olmalıdır."
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
-msgid "Longitude must be between -180 and 180."
-msgstr "Boylam -180 ile 180 arasında olmalıdır."
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
-msgid "The verification date cannot be before the closing date."
-msgstr "Doğrulama tarihi kapanış tarihinden önce olamaz."
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
-msgid "A closed action needs a closing date."
-msgstr "Kapanmış aksiyon için kapanış tarihi gerekir."
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
-msgid "An open or in-progress action cannot have a closing date."
-msgstr "Açık veya devam eden aksiyonun kapanış tarihi olamaz."
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
-msgid "A completed or verified action needs a root cause."
-msgstr "Tamamlanmış veya doğrulanmış aksiyon için kök neden gerekir."
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
-msgid "Stations that still have detections or CAPA actions cannot be deleted; archive the station instead."
-msgstr "Tespiti veya CAPA aksiyonu olan istasyonlar silinemez; bunun yerine istasyonu arşivleyin."

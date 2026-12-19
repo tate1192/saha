@@ -11,8 +11,10 @@
                 <field name="partner_id" optional="show"/>
                 <field name="station_type"/>
                 <field name="location" optional="show"/>
+                <field name="threshold_mode" optional="hide"/>
                 <field name="activity_threshold"/>
                 <field name="detection_count" optional="show"/>
+                <field name="check_count" optional="show"/>
                 <field name="active" optional="hide"/>
             </list>
         </field>
@@ -34,6 +36,11 @@
                             <field name="detection_count" widget="statinfo"
                                    string="Detections"/>
                         </button>
+                        <button name="action_view_checks" type="object"
+                                class="oe_stat_button" icon="fa-check-square">
+                            <field name="check_count" widget="statinfo"
+                                   string="Checks"/>
+                        </button>
                     </div>
                     <div class="oe_title">
                         <label for="name"/>
@@ -51,6 +58,7 @@
                                    options="{'color_field': 'color'}"/>
                         </group>
                         <group>
+                            <field name="threshold_mode"/>
                             <field name="activity_threshold"/>
                             <field name="position_x"/>
                             <field name="position_y"/>
@@ -63,14 +71,45 @@
                         <field name="qr_data" readonly="1"/>
                     </group>
                     <notebook>
+                        <page string="Pest Type Thresholds" name="thresholds">
+                            <group>
+                                <p class="text-muted">
+                                    A pest type without a specific line uses the
+                                    station default threshold mode and value.
+                                </p>
+                            </group>
+                            <field name="threshold_ids">
+                                <list editable="bottom">
+                                    <field name="pest_type_id"/>
+                                    <field name="threshold_mode"/>
+                                    <field name="activity_threshold"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Checks" name="checks">
+                            <field name="check_ids" context="{'default_station_id': id}">
+                                <list>
+                                    <field name="check_date"/>
+                                    <field name="user_id"/>
+                                    <field name="result"/>
+                                    <field name="station_condition"/>
+                                    <field name="next_check_date"/>
+                                    <field name="detection_count"/>
+                                </list>
+                            </field>
+                            <button name="action_new_check" type="object"
+                                    string="New Check" class="btn-primary"/>
+                        </page>
                         <page string="Detections" name="detections">
                             <field name="detection_ids"
                                    context="{'default_station_id': id}">
                                 <list editable="bottom">
                                     <field name="detection_date"/>
                                     <field name="pest_type_id"/>
+                                    <field name="observation_type"/>
                                     <field name="count"/>
                                     <field name="activity_threshold" readonly="1"/>
+                                    <field name="threshold_mode" readonly="1"/>
                                     <field name="severity"/>
                                     <field name="is_over_threshold" widget="boolean"/>
                                     <field name="operation_id" optional="hide"

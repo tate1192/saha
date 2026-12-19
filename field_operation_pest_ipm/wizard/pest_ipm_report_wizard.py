@@ -671,6 +671,61 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
             )
         return rows, summary, summary_text, note
 
+    def _get_inspection_kpis(self):
+        """Coverage and positive-check indicators from station checks."""
+        self.ensure_one()
+        check_model = self.env["field.operation.pest.check"]
+        station_model = self.env["field.operation.pest.station"]
+        check_domain = [
+            ("check_date", ">=", self.date_from),
+            ("check_date", "<=", self.date_to),
+        ]
+        station_domain = []
+        if self.partner_ids:
+            check_domain.append(("partner_id", "in", self.partner_ids.ids))
+            station_domain.append(("partner_id", "in", self.partner_ids.ids))
+        if self.site_ids:
+            check_domain.append(("site_id", "in", self.site_ids.ids))
+            station_domain.append(("site_id", "in", self.site_ids.ids))
+
+        total_checks = check_model.search_count(check_domain)
+        result_counts = {"clear": 0, "activity": 0}
+        for result, count in check_model._read_group(
+            check_domain, ["result"], ["__count"]
+        ):
+            if result in result_counts:
+                result_counts[result] = count
+        inspected_station_ids = {
+            station.id
+            for station, _count in check_model._read_group(
+                check_domain, ["station_id"], ["__count"]
+            )
+            if station
+        }
+        active_stations = station_model.search_count(station_domain)
+        inspected_stations = len(inspected_station_ids)
+        coverage = (
+            round(100.0 * inspected_stations / active_stations, 1)
+            if active_stations
+            else 0.0
+        )
+        positive_checks = (
+            round(100.0 * result_counts["activity"] / total_checks, 1)
+            if total_checks
+            else 0.0
+        )
+        return {
+            "total_checks": total_checks,
+            "clear_checks": result_counts["clear"],
+            "activity_checks": result_counts["activity"],
+            "positive_checks_pct": positive_checks,
+            "positive_checks_text": formatLang(self.env, positive_checks, digits=1),
+            "inspected_stations": inspected_stations,
+            "active_stations": active_stations,
+            "coverage_pct": coverage,
+            "coverage_text": formatLang(self.env, coverage, digits=1),
+        }
+
     def _get_trend_data(self):
         """Aggregate the period into the shape the PDF report renders."""
         self.ensure_one()
@@ -696,6 +751,7 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
             periods, period_counts, period_exceedances
         )
         catch = self._get_catch_analysis(domain)
+        inspection = self._get_inspection_kpis()
         problem_areas, problem_area_note = self._get_problem_areas(domain)
         capas, capa_summary, capa_summary_text, capa_note = self._get_capas()
         exceedance_note = ""
@@ -717,6 +773,7 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
                 peak=chart_max,
             ),
             "catch": catch,
+            "inspection": inspection,
             "problem_areas": problem_areas,
             "problem_area_note": problem_area_note,
             "capas": capas,

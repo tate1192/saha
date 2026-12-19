@@ -130,6 +130,60 @@
                         </div>
 
                         <div class="ipm-keep">
+                            <h3>Inspection Coverage</h3>
+                            <table class="ipm-table">
+                                <colgroup>
+                                    <col style="width:14%;"/>
+                                    <col style="width:14%;"/>
+                                    <col style="width:16%;"/>
+                                    <col style="width:14%;"/>
+                                    <col style="width:14%;"/>
+                                    <col style="width:14%;"/>
+                                    <col style="width:14%;"/>
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th class="text-end">Checks</th>
+                                        <th class="text-end">No Activity</th>
+                                        <th class="text-end">Activity Found</th>
+                                        <th class="text-end">Positive Checks (%)</th>
+                                        <th class="text-end">Inspected Stations</th>
+                                        <th class="text-end">Active Stations</th>
+                                        <th class="text-end">Coverage (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-end">
+                                            <span t-out="data['inspection']['total_checks']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="data['inspection']['clear_checks']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="data['inspection']['activity_checks']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="data['inspection']['positive_checks_text']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="data['inspection']['inspected_stations']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="data['inspection']['active_stations']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="data['inspection']['coverage_text']"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="ipm-note">
+                                Routine station checks in the period; coverage compares inspected stations with active stations in the selected customer/site scope.
+                            </p>
+                        </div>
+
+                        <div class="ipm-keep">
                             <h3>Activity Trend (Pest Count per Period)</h3>
                             <table class="ipm-chart">
                                 <tr>
@@ -168,7 +222,7 @@
                                     <tr>
                                         <th>Customer / Location</th>
                                         <th class="text-end" t-foreach="data['periods']" t-as="period">
-                                            
+
                                             <span t-out="period['label']"/>
                                         </th>
                                         <th class="text-end">Detections</th>

@@ -12,6 +12,7 @@
                 <field name="site_id"/>
                 <field name="partner_id" optional="hide"/>
                 <field name="action_type"/>
+                <field name="action_category" optional="show"/>
                 <field name="problem"/>
                 <field name="responsible_id"/>
                 <field name="date_open"/>
@@ -52,6 +53,7 @@
                             <field name="detection_id"
                                    domain="[('site_id', '=', site_id)]"/>
                             <field name="action_type"/>
+                            <field name="action_category"/>
                             <field name="responsible_id"/>
                         </group>
                         <group string="Timeline">
@@ -104,6 +106,8 @@
                         context="{'group_by': 'state'}"/>
                 <filter name="group_action_type" string="Action Type"
                         context="{'group_by': 'action_type'}"/>
+                <filter name="group_action_category" string="IPM Action Category"
+                        context="{'group_by': 'action_category'}"/>
                 <filter name="group_site" string="Site"
                         context="{'group_by': 'site_id'}"/>
                 <filter name="group_responsible" string="Responsible"

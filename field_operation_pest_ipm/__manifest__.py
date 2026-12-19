@@ -1,8 +1,8 @@
 {
     "name": "Field Operation Pest IPM",
-    "version": "19.0.1.6.0",
+    "version": "19.0.1.7.0",
     "category": "Services/Field Service",
-    "summary": "IPM sites, stations, detections, CAPA actions and pest trend report",
+    "summary": "IPM stations, checks, thresholds, detections, CAPA and trend report",
     "author": "Softteknik Bilişim",
     "website": "https://softteknik.com",
     "contributors": ["Softteknik Bilişim"],
@@ -19,6 +19,7 @@
         "views/field_operation_pest_type_views.xml",
         "views/field_operation_pest_site_views.xml",
         "views/field_operation_pest_station_views.xml",
+        "views/field_operation_pest_check_views.xml",
         "views/field_operation_pest_detection_views.xml",
         "views/field_operation_pest_capa_views.xml",
         "wizard/pest_ipm_report_wizard_views.xml",

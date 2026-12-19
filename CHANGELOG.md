@@ -39,7 +39,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
 | `field_operation_pest_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest Common |
-| `field_operation_pest_ipm` | `19.0.1.6.0` | AGPL-3 | Field Operation Pest IPM |
+| `field_operation_pest_ipm` | `19.0.1.7.0` | AGPL-3 | Field Operation Pest IPM |
 | `field_operation_repeat` | `19.0.1.1.0` | AGPL-3 | Field Operation Repeat |
 | `field_operation_report` | `19.0.1.2.0` | AGPL-3 | Field Operation Report |
 | `field_operation_resequence` | `19.0.1.0.0` | AGPL-3 | Field Operation Resequence |
@@ -48,6 +48,31 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_pest_ipm: 19.0.1.7.0] — 2026-12-20 — #130
+
+### IPM Programı: muayene, tür bazlı eşik, IPM CAPA ve kapsama KPI'ları
+
+- **İstasyon muayenesi** (`field.operation.pest.check`): sıfır aktivite dahil rutin
+  kontrol kaydı; tarih, denetçi, servis, sonuç (aktivite yok/var), istasyon durumu
+  (sağlam/hasarlı/kayıp/temizlik gerekli), sonraki kontrol tarihi, fotoğraf, not
+  ve bağlı tespitler. Referans `CHK-` serisi.
+- **Tür bazlı eşik yönetimi**: istasyon varsayılan eşik modu (sayı limiti / sıfır
+  tolerans / sadece izleme) ve zararlı türü bazlı eşik satırları; tespit
+  snapshot'ı önce tür satırı, sonra üst tür satırı, yoksa istasyon varsayılanı
+  kullanır. İstasyon veya tür değişince snapshot yenilenir.
+- **Tespit zenginleştirme**: gözlem türü (canlı/ölü zararlı, dışkı, iz, hasar,
+  yem tüketimi, yuva, diğer), opsiyonel muayene bağlantısı, bağlı pest
+  servisindeki biyosidal uygulama satırlarının görünürlüğü ve tespitten
+  eşikliyse CAPA açma/bağlantılı CAPA'ya geçme.
+- **CAPA IPM hiyerarşisi**: müdahale kategorisi (dışlama/kanıtlayıcı önlem,
+  sanitasyon, depolama-habitat, mekanik, biyolojik, kimyasal, izleme/eğitim,
+  diğer).
+- **Rapor**: muayene kapsaması KPI tablosu (muayene sayısı, aktivite yok/var,
+  pozitif muayene %, kontrol edilen/aktif istasyon ve kapsama %).
+- **Güvenlik/veri**: muayene ve eşik modelleri için ACL + çok şirket kuralı;
+  istasyon silme koruması muayene kayıtlarını da kapsar. README, `.pot`/`tr.po`
+  ve 8 yeni test eklendi; toplam 37 IPM testi.
 
 ## [field_operation_pest_ipm: 19.0.1.6.0] — 2026-12-20 — #129
 

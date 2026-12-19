@@ -8,6 +8,8 @@ import qrcode
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .field_operation_pest_threshold import THRESHOLD_MODE_SELECTION
+
 STATION_TYPES = [
     ("bait", "Bait Station"),
     ("glue", "Glue Board"),
@@ -70,8 +72,22 @@ class FieldOperationPestStation(models.Model):
         string="Activity Threshold",
         default=0,
         required=True,
-        help="Detections with a count above this threshold are flagged. Zero flags "
-        "any detection.",
+        help="Default maximum allowed count when the threshold mode is Count "
+        "Limit. Zero tolerance flags any detection; monitoring only never raises "
+        "a flag.",
+    )
+    threshold_mode = fields.Selection(
+        THRESHOLD_MODE_SELECTION,
+        string="Default Threshold Mode",
+        required=True,
+        default="limit",
+        help="Threshold rule used unless the pest type has a station-specific "
+        "threshold line.",
+    )
+    threshold_ids = fields.One2many(
+        "field.operation.pest.station.threshold",
+        "station_id",
+        string="Pest Type Thresholds",
     )
     target_pest_type_ids = fields.Many2many(
         "field.operation.pest.type", string="Target Pest Types"
@@ -82,6 +98,12 @@ class FieldOperationPestStation(models.Model):
     )
     detection_count = fields.Integer(
         string="Detection Count", compute="_compute_detection_count"
+    )
+    check_ids = fields.One2many(
+        "field.operation.pest.check", "station_id", string="Station Checks"
+    )
+    check_count = fields.Integer(
+        string="Check Count", compute="_compute_check_count"
     )
     qr_data = fields.Char(string="QR Data", compute="_compute_qr_code", store=True)
     qr_code = fields.Binary(
@@ -102,6 +124,27 @@ class FieldOperationPestStation(models.Model):
     def _compute_detection_count(self):
         for station in self:
             station.detection_count = len(station.detection_ids)
+
+    @api.depends("check_ids")
+    def _compute_check_count(self):
+        for station in self:
+            station.check_count = len(station.check_ids)
+
+    def _get_threshold_for(self, pest_type):
+        """Return the effective threshold mode and value for a pest type."""
+        self.ensure_one()
+        candidates = [pest_type] if pest_type else []
+        if pest_type and pest_type.parent_id:
+            candidates.append(pest_type.parent_id)
+        for candidate in candidates:
+            line = self.threshold_ids.filtered(
+                lambda threshold, candidate=candidate: (
+                    threshold.pest_type_id == candidate
+                )
+            )[:1]
+            if line:
+                return line.threshold_mode, line.activity_threshold
+        return self.threshold_mode, self.activity_threshold
 
     @api.depends("name")
     def _compute_qr_code(self):
@@ -142,14 +185,17 @@ class FieldOperationPestStation(models.Model):
         detections = self.env["field.operation.pest.detection"].search_count(
             [("station_id", "in", self.ids)]
         )
+        checks = self.env["field.operation.pest.check"].search_count(
+            [("station_id", "in", self.ids)]
+        )
         capas = self.env["field.operation.pest.capa"].search_count(
             [("station_id", "in", self.ids)]
         )
-        if detections or capas:
+        if detections or checks or capas:
             raise UserError(
                 _(
-                    "Stations that still have detections or CAPA actions cannot"
-                    " be deleted; archive the station instead."
+                    "Stations that still have detections, checks or CAPA"
+                    " actions cannot be deleted; archive the station instead."
                 )
             )
         return super().unlink()
@@ -163,4 +209,30 @@ class FieldOperationPestStation(models.Model):
             "view_mode": "list,form",
             "domain": [("station_id", "=", self.id)],
             "context": {"default_station_id": self.id},
+        }
+
+    def action_view_checks(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Station Checks"),
+            "res_model": "field.operation.pest.check",
+            "view_mode": "list,form",
+            "domain": [("station_id", "=", self.id)],
+            "context": {"default_station_id": self.id},
+        }
+
+    def action_new_check(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("New Station Check"),
+            "res_model": "field.operation.pest.check",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_station_id": self.id,
+                "default_check_date": fields.Date.context_today(self),
+                "default_user_id": self.env.user.id,
+            },
         }
