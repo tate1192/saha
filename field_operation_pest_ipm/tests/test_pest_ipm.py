@@ -191,6 +191,16 @@ class TestPestIpm(TransactionCase):
         with self.assertRaises(ValidationError):
             self._detection(operation_id=non_pest_service.id)
 
+        other_customer_service = self.env["field.operation"].create(
+            {
+                "subject": "Other Customer Pest Service",
+                "partner_id": self.other_partner.id,
+                "service_type_id": self.service_type.id,
+            }
+        )
+        with self.assertRaises(ValidationError):
+            self._detection(operation_id=other_customer_service.id)
+
     # ----------------------------------------------------------------- wizard
     def test_08_wizard_defaults_and_period_validation(self):
         today = fields.Date.context_today(self.env.user)
@@ -501,6 +511,21 @@ class TestPestIpm(TransactionCase):
         capa.unlink()
         site.unlink()
 
+        # A station carrying detection or CAPA history is audit evidence too.
+        audit_site = self._site()
+        detected_station = self._station(site=audit_site)
+        self._detection(station=detected_station)
+        with self.assertRaises(UserError):
+            detected_station.unlink()
+        self.assertTrue(detected_station.exists())
+        detected_station.write({"active": False})
+        self.assertFalse(detected_station.active)
+
+        capa_station = self._station(site=audit_site)
+        self._capa(site=audit_site, station_id=capa_station.id)
+        with self.assertRaises(UserError):
+            capa_station.unlink()
+
     def test_17_station_reference_and_site_name_uniqueness(self):
         station = self._station(name=f"DUP-{uuid.uuid4().hex[:6]}")
         with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError):
@@ -614,7 +639,9 @@ class TestPestIpm(TransactionCase):
             date_deadline=today - timedelta(days=1),
         )
         self.assertTrue(cancelled.is_overdue)
-        cancelled.write({"state": "cancelled"})
+        with self.assertRaises(ValidationError):
+            cancelled.write({"state": "cancelled"})
+        cancelled.write({"state": "cancelled", "date_closed": today})
         self.assertFalse(cancelled.is_overdue)
 
         overdue = self._capa(
@@ -635,11 +662,32 @@ class TestPestIpm(TransactionCase):
             self._capa(date_open=today, state="done")
         with self.assertRaises(ValidationError):
             self._capa(date_open=today, date_closed=today)
+        with self.assertRaises(ValidationError):
+            self._capa(
+                date_open=today,
+                date_closed=today,
+                state="in_progress",
+            )
+        with self.assertRaises(ValidationError):
+            self._capa(
+                date_open=today,
+                date_closed=today,
+                state="done",
+            )
+        with self.assertRaises(ValidationError):
+            self._capa(
+                date_open=today - timedelta(days=10),
+                date_closed=today - timedelta(days=2),
+                state="done",
+                root_cause="Unsealed door gap",
+                verification_date=today - timedelta(days=5),
+            )
 
         verified = self._capa(
             date_open=today,
             date_closed=today,
             state="verified",
+            root_cause="Unsealed door gap",
             effectiveness="effective",
             verified_by=self.env.user.id,
             verification_date=today,
@@ -789,6 +837,7 @@ class TestPestIpm(TransactionCase):
             date_deadline=date(2026, 4, 20),
             date_closed=date(2026, 4, 15),
             state="verified",
+            root_cause="Gap under the loading dock door",
             effectiveness="effective",
             verified_by=self.env.user.id,
             verification_date=date(2026, 4, 20),
@@ -877,10 +926,22 @@ class TestPestIpm(TransactionCase):
         self.assertEqual(detection.activity_threshold, 5)
         self.assertFalse(detection.is_over_threshold)
 
-        # An explicit threshold in the payload is respected.
+        # An explicit threshold in the payload is ignored; moving to station_a
+        # snapshots station_a's current threshold (9), not the supplied value.
         detection.write({"station_id": station_a.id, "activity_threshold": 4})
-        self.assertEqual(detection.activity_threshold, 4)
+        self.assertEqual(detection.activity_threshold, 9)
         self.assertFalse(detection.is_over_threshold)
+
+        # Direct writes and forged create payloads cannot rewrite the snapshot.
+        detection.write({"activity_threshold": 1})
+        self.assertEqual(detection.activity_threshold, 9)
+        forged = self._detection(
+            station=station_b,
+            count=6,
+            activity_threshold=99,
+        )
+        self.assertEqual(forged.activity_threshold, 5)
+        self.assertTrue(forged.is_over_threshold)
 
     def test_27_capa_report_table_is_capped_with_note(self):
         site = self._site()
@@ -937,3 +998,30 @@ class TestPestIpm(TransactionCase):
         self.assertNotIn(capa_b, visible)
         with self.assertRaises(AccessError):
             capa_b.with_user(user).read(["name"])
+
+    def test_29_detection_coordinates_and_user_unlink(self):
+        station = self._station()
+        detection = self._detection(
+            station=station, latitude=90.0, longitude=-180.0
+        )
+        self.assertEqual(detection.latitude, 90.0)
+        self.assertEqual(detection.longitude, -180.0)
+
+        with self.assertRaises(ValidationError):
+            self._detection(station=station, latitude=90.1)
+        with self.assertRaises(ValidationError):
+            self._detection(station=station, longitude=-180.1)
+
+        office_group = self.env.ref("field_operation.service_group_user")
+        user = self.env["res.users"].create(
+            {
+                "name": "IPM Office User",
+                "login": f"ipm_office_{uuid.uuid4().hex[:8]}",
+                "group_ids": [(6, 0, office_group.ids)],
+            }
+        )
+        detection_user = detection.with_user(user)
+        self.assertEqual(detection_user.count, 1)
+        with self.assertRaises(AccessError):
+            detection_user.unlink()
+        self.assertTrue(detection.exists())

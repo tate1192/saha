@@ -742,8 +742,8 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
             },
             "exceedance_note": exceedance_note,
             "exceedances": exceedances,
-            "printed_by": self.create_uid.name,
-            "printed_on": format_datetime(self.env, self.create_date),
+            "printed_by": self.env.user.name,
+            "printed_on": format_datetime(self.env, fields.Datetime.now()),
             "scope": {
                 "customers": ", ".join(self.partner_ids.mapped("name"))
                 or _("All customers"),

@@ -1,7 +1,7 @@
 # Field Operation Pest IPM
 
 > Haşere kontrol servisleri için entegre zararlı yönetimi (IPM) izleme katmanı.
-> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.5.0`
+> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.6.0`
 
 ## 1. Genel Bakış
 
@@ -16,10 +16,14 @@ saha izleme verisini tutar:
 - **Monitoring Stations** (`field.operation.pest.station`): tuzak/istasyon
   kaydı; tip (yem, yapışkan, ışık, feromon, diğer), konum, kroki üzerindeki
   yüzde koordinatı, aktivite eşiği, hedef zararlı türleri, tekil `IPM-`
-  referansı ve QR kodu.
+  referansı ve QR kodu. Tespiti veya CAPA aksiyonu olan istasyon silinemez;
+  arşivlenir.
 - **IPM Detections** (`field.operation.pest.detection`): istasyonda görülen
   zararlı kaydı; tür, tarih, adet, şiddet, fotoğraf, koordinat, pest servisi
   (`field.operation`) bağlantısı, alınan aksiyon/öneri ve eşik aşım bayrağı.
+  Servis bağlantısı pest servisi olmalı, aynı müşteri ve şirkete ait olmalıdır.
+  Enlem/boylam -90..90 / -180..180 aralığındadır. Normal kullanıcılar tespit
+  silemez; düzeltme yöneticide kalır.
 - **Zararlı türü alt kırılımı**: `field.operation.pest.type` bu modül kurulu
   iken iki seviyeli hiyerarşi taşır (`parent_id` / `child_ids`); ör. `Fare` →
   `Ev faresi`, `Lağım faresi`. Görünen ad `Fare / Lağım faresi` olur.
@@ -61,10 +65,11 @@ saha izleme verisini tutar:
   kayıtları; isteğe bağlı müşteri, tesis ve zararlı türü filtresi. Üst zararlı
   türü seçilince alt türleri de kapsama girer.
 - **Eşik aşımı**: tespit kaydı anındaki istasyon eşiği `activity_threshold`
-  alanına kopyalanır (snapshot); `is_over_threshold = count > activity_threshold`
-  stored hesaplanır. İstasyonun eşiği sonradan değişse bile eski tespitlerin
-  eşiği ve aşım bayrağı değişmez; yalnız yeni tespitler yeni eşiği alır. Eşik 0
-  ise her tespit aşım sayılır.
+  alanına sunucu tarafından kopyalanır (snapshot); istemci/import değeri kabul
+  edilmez. `is_over_threshold = count > activity_threshold` stored hesaplanır.
+  İstasyonun eşiği sonradan değişse bile eski tespitlerin eşiği ve aşım bayrağı
+  değişmez; yalnız yeni tespitler yeni eşiği alır. Eşik 0 ise her tespit aşım
+  sayılır.
 - **Dönem**: ay (varsayılan), çeyrek veya yıl. Veri olmayan dönemler sıfır
   olarak görünür; trend çizgisi delikli olmaz.
 - **Adet toplamı**: tespit satırlarındaki `count` alanının toplamı; müşteri
@@ -95,9 +100,11 @@ saha izleme verisini tutar:
   tesis filtreleri uygulanır; zararlı türü filtresi CAPA'ya uygulanmaz. Tablo en
   yeni 30 kaydı gösterir (`CAPA_REPORT_LIMIT`), özet satırı tüm kapsamı sayar;
   kırpıldığında not basılır.
-- **CAPA tutarlılığı**: tamamlandı/doğrulandı durumu kapanış tarihi ister;
-  açık aksiyonun kapanış tarihi olamaz; doğrulama alanları (tarih, doğrulayan,
-  sonuç) birlikte doldurulur. Aksiyonlar şirket kayıt kuralına tabidir.
+- **CAPA tutarlılığı**: kapanmış her durum (tamamlandı/doğrulandı/iptal)
+  kapanış tarihi ister; açık veya devam eden aksiyonun kapanış tarihi olamaz;
+  doğrulama alanları (tarih, doğrulayan, sonuç) birlikte doldurulur; doğrulama
+  tarihi kapanıştan önce olamaz; tamamlanmış/doğrulanmış aksiyon kök neden ister.
+  Aksiyonlar şirket kayıt kuralına tabidir.
 - **Gecikmiş aksiyon**: termin tarihi bugünden önce ve durum Açık / Devam
   Ediyor ise doğrudur (Tamamlandı, Doğrulandı, İptal kapanmış sayılır).
 

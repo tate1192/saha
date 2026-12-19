@@ -39,7 +39,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
 | `field_operation_pest_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest Common |
-| `field_operation_pest_ipm` | `19.0.1.5.0` | AGPL-3 | Field Operation Pest IPM |
+| `field_operation_pest_ipm` | `19.0.1.6.0` | AGPL-3 | Field Operation Pest IPM |
 | `field_operation_repeat` | `19.0.1.1.0` | AGPL-3 | Field Operation Repeat |
 | `field_operation_report` | `19.0.1.2.0` | AGPL-3 | Field Operation Report |
 | `field_operation_resequence` | `19.0.1.0.0` | AGPL-3 | Field Operation Resequence |
@@ -48,6 +48,22 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_pest_ipm: 19.0.1.6.0] — 2026-12-20 — #129
+
+### IPM denetim izi ve veri tutarlılığı
+
+- Tespit eşiği snapshot'ı sunucu denetimine alındı: `create`/`write` sırasında
+  istemcinin gönderdiği `activity_threshold` yok sayılır, yalnız istasyonun
+  güncel eşiği yazılır; istasyon değişince snapshot yenilenir.
+- Denetim kaydı koruması: normal kullanıcı tespit silemez; tespiti veya CAPA
+  aksiyonu olan istasyon silinemez (arşivlenir).
+- Tespit–servis bağlantısı müşteri ve şirket uyumuyla doğrulanır; enlem/boylam
+  aralık kontrolleri eklendi.
+- CAPA kapanış kuralları sıkılaştı: iptal dahil kapanmış durumlar kapanış tarihi
+  ister, açık/devam eden durumlar kapanış tarihi taşıyamaz, doğrulama kapanıştan
+  önce olamaz ve tamamlanmış/doğrulanmış aksiyon kök neden ister.
+- PDF raporu gerçek yazdırma kullanıcısı ve zamanını basar.
 
 ## [field_operation_mobile_api: 19.0.1.4.1] — 2026-12-19 — #127
 

@@ -181,6 +181,7 @@ class FieldOperationPestCapa(models.Model):
         "verified_by",
         "effectiveness",
         "state",
+        "root_cause",
     )
     def _check_dates_and_verification(self):
         for capa in self:
@@ -195,6 +196,17 @@ class FieldOperationPestCapa(models.Model):
             if capa.verification_date and capa.verification_date < capa.date_open:
                 raise ValidationError(
                     _("The verification date cannot be before the opening date.")
+                )
+            if (
+                capa.verification_date
+                and capa.date_closed
+                and capa.verification_date < capa.date_closed
+            ):
+                raise ValidationError(
+                    _(
+                        "The verification date cannot be before the closing"
+                        " date."
+                    )
                 )
             verification_complete = bool(
                 capa.verification_date
@@ -220,15 +232,19 @@ class FieldOperationPestCapa(models.Model):
                         " and effectiveness result."
                     )
                 )
-            if capa.state in ("done", "verified") and not capa.date_closed:
+            if capa.state in CLOSED_STATES and not capa.date_closed:
                 raise ValidationError(
-                    _(
-                        "A completed or verified action needs a closing date."
-                    )
+                    _("A closed action needs a closing date.")
                 )
-            if capa.state == "open" and capa.date_closed:
+            if capa.state in ("open", "in_progress") and capa.date_closed:
                 raise ValidationError(
-                    _("An open action cannot have a closing date.")
+                    _("An open or in-progress action cannot have a closing date.")
+                )
+            if capa.state in ("done", "verified") and not (
+                capa.root_cause or ""
+            ).strip():
+                raise ValidationError(
+                    _("A completed or verified action needs a root cause.")
                 )
 
     @api.model_create_multi

@@ -1,6 +1,6 @@
 {
     "name": "Field Operation Pest IPM",
-    "version": "19.0.1.5.0",
+    "version": "19.0.1.6.0",
     "category": "Services/Field Service",
     "summary": "IPM sites, stations, detections, CAPA actions and pest trend report",
     "author": "Softteknik Bilişim",

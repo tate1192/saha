@@ -6,7 +6,7 @@ from io import BytesIO
 import qrcode
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 STATION_TYPES = [
     ("bait", "Bait Station"),
@@ -137,6 +137,22 @@ class FieldOperationPestStation(models.Model):
                     "field.pest.station"
                 ) or _("New")
         return super().create(vals_list)
+
+    def unlink(self):
+        detections = self.env["field.operation.pest.detection"].search_count(
+            [("station_id", "in", self.ids)]
+        )
+        capas = self.env["field.operation.pest.capa"].search_count(
+            [("station_id", "in", self.ids)]
+        )
+        if detections or capas:
+            raise UserError(
+                _(
+                    "Stations that still have detections or CAPA actions cannot"
+                    " be deleted; archive the station instead."
+                )
+            )
+        return super().unlink()
 
     def action_view_detections(self):
         self.ensure_one()
