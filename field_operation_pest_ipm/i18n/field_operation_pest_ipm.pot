@@ -90,11 +90,6 @@ msgstr ""
 msgid "<strong>Stations:</strong>"
 msgstr ""
 
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
-msgid "A completed or verified action needs a closing date."
-msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_station_name_uniq
@@ -190,11 +185,6 @@ msgstr ""
 msgid "All sites"
 msgstr ""
 
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
-msgid "An open action cannot have a closing date."
-msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_site_form
@@ -1214,4 +1204,58 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "on"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "The linked service must belong to the same customer as the detection."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "The linked service must belong to the same company as the detection."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "Latitude must be between -90 and 90."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "Longitude must be between -180 and 180."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "The verification date cannot be before the closing date."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "A closed action needs a closing date."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "An open or in-progress action cannot have a closing date."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "A completed or verified action needs a root cause."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
+msgid "Stations that still have detections or CAPA actions cannot be deleted; archive the station instead."
 msgstr ""

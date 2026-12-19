@@ -120,21 +120,52 @@ class FieldOperationPestDetection(models.Model):
             if detection.count <= 0:
                 raise ValidationError(_("Detection count must be greater than zero."))
 
-    @api.constrains("operation_id")
-    def _check_operation_service_type(self):
+    @api.constrains("operation_id", "station_id")
+    def _check_operation_consistency(self):
         for detection in self:
             service = detection.operation_id
-            if service and service.service_type_id.type != "pest":
+            if not service:
+                continue
+            if service.service_type_id.type != "pest":
                 raise ValidationError(
                     _("The linked service must be a pest control service.")
+                )
+            if service.partner_id and service.partner_id != detection.partner_id:
+                raise ValidationError(
+                    _(
+                        "The linked service must belong to the same customer as"
+                        " the detection."
+                    )
+                )
+            if service.company_id != detection.company_id:
+                raise ValidationError(
+                    _(
+                        "The linked service must belong to the same company as"
+                        " the detection."
+                    )
+                )
+
+    @api.constrains("latitude", "longitude")
+    def _check_coordinates(self):
+        for detection in self:
+            if not -90.0 <= detection.latitude <= 90.0:
+                raise ValidationError(_("Latitude must be between -90 and 90."))
+            if not -180.0 <= detection.longitude <= 180.0:
+                raise ValidationError(
+                    _("Longitude must be between -180 and 180.")
                 )
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Snapshot the station threshold so later threshold edits keep history."""
+        """Snapshot the station threshold so later threshold edits keep history.
+
+        The snapshot is server-controlled: a threshold supplied by an import,
+        RPC call or copied record is replaced with the station's current value.
+        """
         station_model = self.env["field.operation.pest.station"]
         for vals in vals_list:
-            if "activity_threshold" not in vals and vals.get("station_id"):
+            vals.pop("activity_threshold", None)
+            if vals.get("station_id"):
                 station = station_model.browse(vals["station_id"])
                 vals["activity_threshold"] = station.activity_threshold
         return super().create(vals_list)
@@ -145,9 +176,12 @@ class FieldOperationPestDetection(models.Model):
         The historical snapshot protects a detection from later threshold
         edits on the SAME station; correcting the station itself must also
         correct the threshold, otherwise the detection keeps comparing its
-        count with the previous station's threshold.
+        count with the previous station's threshold. The snapshot cannot be
+        overridden by the caller.
         """
-        if vals.get("station_id") and "activity_threshold" not in vals:
+        vals = dict(vals)
+        vals.pop("activity_threshold", None)
+        if vals.get("station_id"):
             new_station = self.env["field.operation.pest.station"].browse(
                 vals["station_id"]
             )
@@ -155,13 +189,11 @@ class FieldOperationPestDetection(models.Model):
                 lambda detection: detection.station_id != new_station
             )
             remaining = self - moved
-            if remaining:
-                super(
-                    FieldOperationPestDetection, remaining
-                ).write(vals)
+            if remaining and vals:
+                super(FieldOperationPestDetection, remaining).write(vals)
             if not moved:
                 return True
-            vals = dict(
-                vals, activity_threshold=new_station.activity_threshold
+            return super(FieldOperationPestDetection, moved).write(
+                dict(vals, activity_threshold=new_station.activity_threshold)
             )
         return super().write(vals)
