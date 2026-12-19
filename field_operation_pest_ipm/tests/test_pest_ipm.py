@@ -1025,3 +1025,351 @@ class TestPestIpm(TransactionCase):
         with self.assertRaises(AccessError):
             detection_user.unlink()
         self.assertTrue(detection.exists())
+
+
+    def test_30_pest_type_threshold_modes(self):
+        station = self._station(activity_threshold=2)
+        zero_type = self.env["field.operation.pest.type"].create(
+            {"name": f"IPM Zero {uuid.uuid4().hex[:6]}"}
+        )
+        monitor_type = self.env["field.operation.pest.type"].create(
+            {"name": f"IPM Monitor {uuid.uuid4().hex[:6]}"}
+        )
+        limit_type = self.env["field.operation.pest.type"].create(
+            {"name": f"IPM Limit {uuid.uuid4().hex[:6]}"}
+        )
+        Threshold = self.env["field.operation.pest.station.threshold"]
+        Threshold.create(
+            {
+                "station_id": station.id,
+                "pest_type_id": zero_type.id,
+                "threshold_mode": "zero",
+            }
+        )
+        Threshold.create(
+            {
+                "station_id": station.id,
+                "pest_type_id": monitor_type.id,
+                "threshold_mode": "monitor",
+            }
+        )
+        Threshold.create(
+            {
+                "station_id": station.id,
+                "pest_type_id": limit_type.id,
+                "threshold_mode": "limit",
+                "activity_threshold": 3,
+            }
+        )
+
+        zero_detection = self._detection(
+            station=station, pest_type=zero_type, count=1
+        )
+        self.assertEqual(zero_detection.threshold_mode, "zero")
+        self.assertTrue(zero_detection.is_over_threshold)
+
+        monitor_detection = self._detection(
+            station=station, pest_type=monitor_type, count=50
+        )
+        self.assertEqual(monitor_detection.threshold_mode, "monitor")
+        self.assertFalse(monitor_detection.is_over_threshold)
+
+        limit_ok = self._detection(
+            station=station, pest_type=limit_type, count=3
+        )
+        self.assertEqual(limit_ok.activity_threshold, 3)
+        self.assertFalse(limit_ok.is_over_threshold)
+        limit_over = self._detection(
+            station=station, pest_type=limit_type, count=4
+        )
+        self.assertTrue(limit_over.is_over_threshold)
+
+        # Pest types without a dedicated line use the station default.
+        default_ok = self._detection(station=station, count=2)
+        self.assertEqual(default_ok.activity_threshold, 2)
+        self.assertFalse(default_ok.is_over_threshold)
+
+        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError):
+            Threshold.create(
+                {
+                    "station_id": station.id,
+                    "pest_type_id": limit_type.id,
+                    "threshold_mode": "zero",
+                }
+            )
+
+    def test_31_threshold_line_hierarchy_and_snapshot(self):
+        station = self._station(activity_threshold=7)
+        parent_type = self.env["field.operation.pest.type"].create(
+            {"name": f"IPM Parent {uuid.uuid4().hex[:6]}"}
+        )
+        child_type = self.env["field.operation.pest.type"].create(
+            {
+                "name": f"IPM Child {uuid.uuid4().hex[:6]}",
+                "parent_id": parent_type.id,
+            }
+        )
+        line = self.env["field.operation.pest.station.threshold"].create(
+            {
+                "station_id": station.id,
+                "pest_type_id": parent_type.id,
+                "threshold_mode": "limit",
+                "activity_threshold": 1,
+            }
+        )
+        detection = self._detection(
+            station=station, pest_type=child_type, count=2
+        )
+        self.assertEqual(detection.activity_threshold, 1)
+        self.assertTrue(detection.is_over_threshold)
+
+        line.write({"activity_threshold": 5})
+        detection.invalidate_recordset()
+        self.assertEqual(detection.activity_threshold, 1)
+        self.assertTrue(detection.is_over_threshold)
+
+        later = self._detection(
+            station=station, pest_type=child_type, count=2
+        )
+        self.assertEqual(later.activity_threshold, 5)
+        self.assertFalse(later.is_over_threshold)
+
+        detection.write({"pest_type_id": self.pest_type.id})
+        self.assertEqual(detection.activity_threshold, 7)
+        self.assertEqual(detection.threshold_mode, "limit")
+        self.assertFalse(detection.is_over_threshold)
+
+    def test_32_station_check_zero_activity_and_constraints(self):
+        station = self._station(activity_threshold=1)
+        check = self.env["field.operation.pest.check"].create(
+            {"station_id": station.id}
+        )
+        self.assertTrue(check.name.startswith("CHK-"), check.name)
+        self.assertEqual(check.result, "clear")
+        self.assertEqual(check.station_condition, "ok")
+        self.assertEqual(check.user_id, self.env.user)
+        self.assertEqual(check.site_id, station.site_id)
+        self.assertEqual(check.partner_id, station.partner_id)
+        self.assertEqual(check.company_id, station.company_id)
+        self.assertEqual(station.check_count, 1)
+        self.assertEqual(check.detection_count, 0)
+
+        with self.assertRaises(ValidationError):
+            self.env["field.operation.pest.check"].create(
+                {
+                    "station_id": station.id,
+                    "check_date": date(2026, 5, 2),
+                    "next_check_date": date(2026, 5, 1),
+                }
+            )
+        with self.assertRaises(ValidationError):
+            self._detection(station=station, check_id=check.id)
+
+        activity_check = self.env["field.operation.pest.check"].create(
+            {
+                "station_id": station.id,
+                "check_date": date(2026, 5, 2),
+                "result": "activity",
+                "station_condition": "needs_cleaning",
+            }
+        )
+        detection = self._detection(station=station, check_id=activity_check.id)
+        self.assertEqual(activity_check.detection_count, 1)
+        self.assertEqual(detection.check_id, activity_check)
+        with self.assertRaises(ValidationError):
+            activity_check.write({"result": "clear"})
+
+        other_station = self._station()
+        other_check = self.env["field.operation.pest.check"].create(
+            {
+                "station_id": other_station.id,
+                "result": "activity",
+            }
+        )
+        with self.assertRaises(ValidationError):
+            self._detection(station=station, check_id=other_check.id)
+
+        # A station carrying check history cannot be deleted; archive instead.
+        check_only_station = self._station()
+        self.env["field.operation.pest.check"].create(
+            {"station_id": check_only_station.id}
+        )
+        with self.assertRaises(UserError):
+            check_only_station.unlink()
+        check_only_station.write({"active": False})
+        self.assertFalse(check_only_station.active)
+
+        action = check.action_view_detections()
+        self.assertEqual(action["res_model"], "field.operation.pest.detection")
+        self.assertIn(("check_id", "=", check.id), action["domain"])
+        new_action = station.action_new_check()
+        self.assertEqual(new_action["res_model"], "field.operation.pest.check")
+        self.assertEqual(
+            new_action["context"]["default_station_id"], station.id
+        )
+
+    def test_33_station_check_operation_consistency(self):
+        station = self._station()
+        other_type = self.env["field.operation.type"].create(
+            {"name": f"IPM Non Pest {uuid.uuid4().hex[:6]}", "type": "general"}
+        )
+        non_pest = self.env["field.operation"].create(
+            {
+                "subject": "Non Pest Service",
+                "partner_id": self.partner.id,
+                "service_type_id": other_type.id,
+            }
+        )
+        with self.assertRaises(ValidationError):
+            self.env["field.operation.pest.check"].create(
+                {"station_id": station.id, "operation_id": non_pest.id}
+            )
+
+        other_service = self.env["field.operation"].create(
+            {
+                "subject": "Other Customer Pest Service",
+                "partner_id": self.other_partner.id,
+                "service_type_id": self.service_type.id,
+            }
+        )
+        with self.assertRaises(ValidationError):
+            self.env["field.operation.pest.check"].create(
+                {"station_id": station.id, "operation_id": other_service.id}
+            )
+        matching_service = self.env["field.operation"].create(
+            {
+                "subject": "Matching Pest Service",
+                "partner_id": self.partner.id,
+                "service_type_id": self.service_type.id,
+            }
+        )
+        check = self.env["field.operation.pest.check"].create(
+            {"station_id": station.id, "operation_id": matching_service.id}
+        )
+        self.assertEqual(check.operation_id, matching_service)
+
+    def test_34_capa_ipm_category_and_detection_actions(self):
+        station = self._station(activity_threshold=1)
+        detection = self._detection(station=station, count=2)
+        self.assertEqual(detection.capa_count, 0)
+        action = detection.action_create_capa()
+        self.assertEqual(action["res_model"], "field.operation.pest.capa")
+        self.assertEqual(
+            action["context"]["default_detection_id"], detection.id
+        )
+        self.assertEqual(
+            action["context"]["default_station_id"], station.id
+        )
+        self.assertIn(station.name, action["context"]["default_problem"])
+
+        capa = self._capa(
+            site=station.site_id,
+            station_id=station.id,
+            detection_id=detection.id,
+            action_category="exclusion",
+        )
+        self.assertEqual(capa.action_category, "exclusion")
+        self.assertEqual(detection.capa_count, 1)
+        existing_action = detection.action_create_capa()
+        self.assertEqual(existing_action["res_id"], capa.id)
+        self.assertEqual(existing_action["view_mode"], "form")
+        list_action = detection.action_view_capas()
+        self.assertIn(("detection_id", "=", detection.id), list_action["domain"])
+        self.assertEqual(self._capa().action_category, "other")
+
+    def test_35_detection_pesticide_applications_are_visible(self):
+        operation = self.env["field.operation"].create(
+            {
+                "subject": "Pest Pesticide Service",
+                "partner_id": self.partner.id,
+                "service_type_id": self.service_type.id,
+            }
+        )
+        product = self.env["product.product"].create(
+            {"name": f"IPM Bait {uuid.uuid4().hex[:6]}"}
+        )
+        pesticide = self.env["field.operation.pesticide"].create(
+            {
+                "operation_id": operation.id,
+                "name": f"BIO-{uuid.uuid4().hex[:6]}",
+                "product_id": product.id,
+                "product_qty": 1.5,
+                "used_equipment": "Bait station",
+            }
+        )
+        detection = self._detection(
+            station=self._station(), operation_id=operation.id
+        )
+        self.assertEqual(detection.pesticide_ids, pesticide)
+        self.assertEqual(detection.pesticide_ids.product_qty, 1.5)
+
+    def test_36_report_inspection_coverage_kpis(self):
+        site = self._site()
+        station_checked = self._station(site=site)
+        station_positive = self._station(site=site)
+        self._station(site=site)  # active but not checked in the period
+        self.env["field.operation.pest.check"].create(
+            {
+                "station_id": station_checked.id,
+                "check_date": date(2026, 7, 5),
+            }
+        )
+        activity_check = self.env["field.operation.pest.check"].create(
+            {
+                "station_id": station_positive.id,
+                "check_date": date(2026, 7, 6),
+                "result": "activity",
+            }
+        )
+        self._detection(
+            station=station_positive,
+            detection_date=date(2026, 7, 6),
+            check_id=activity_check.id,
+        )
+        wizard = self._wizard(
+            date(2026, 7, 1),
+            date(2026, 7, 31),
+            site_ids=[(6, 0, site.ids)],
+        )
+        data = wizard._get_trend_data()
+        inspection = data["inspection"]
+        self.assertEqual(inspection["total_checks"], 2)
+        self.assertEqual(inspection["clear_checks"], 1)
+        self.assertEqual(inspection["activity_checks"], 1)
+        self.assertEqual(inspection["positive_checks_pct"], 50.0)
+        self.assertEqual(inspection["inspected_stations"], 2)
+        self.assertEqual(inspection["active_stations"], 3)
+        self.assertEqual(inspection["coverage_pct"], 66.7)
+        html, _report_type = (
+            self.env["ir.actions.report"]
+            .with_context(lang="en_US")
+            ._render_qweb_html(
+                "field_operation_pest_ipm.pest_ipm_trend_report", wizard.ids
+            )
+        )
+        self.assertIn(b"Inspection Coverage", html)
+        self.assertIn(b"66.7", html)
+
+    def test_37_program_views_and_menu_are_wired(self):
+        action = self.env.ref(
+            "field_operation_pest_ipm.action_field_operation_pest_ipm_checks"
+        )
+        self.assertEqual(action.res_model, "field.operation.pest.check")
+        menu = self.env.ref(
+            "field_operation_pest_ipm.menu_field_operation_pest_ipm_checks"
+        )
+        self.assertEqual(menu.action, action)
+        station_form = self.env.ref(
+            "field_operation_pest_ipm.view_field_operation_pest_station_form"
+        )
+        self.assertIn("threshold_ids", station_form.arch_db)
+        self.assertIn("check_ids", station_form.arch_db)
+        capa_form = self.env.ref(
+            "field_operation_pest_ipm.view_field_operation_pest_capa_form"
+        )
+        self.assertIn("action_category", capa_form.arch_db)
+        detection_form = self.env.ref(
+            "field_operation_pest_ipm.view_field_operation_pest_detection_form"
+        )
+        self.assertIn("action_create_capa", detection_form.arch_db)
+        self.assertIn("pesticide_ids", detection_form.arch_db)

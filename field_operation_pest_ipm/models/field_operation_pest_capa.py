@@ -8,6 +8,17 @@ CAPA_TYPE_SELECTION = [
     ("preventive", "Preventive"),
 ]
 
+CAPA_ACTION_CATEGORY_SELECTION = [
+    ("exclusion", "Exclusion / Proofing"),
+    ("sanitation", "Sanitation / Housekeeping"),
+    ("storage", "Storage / Habitat Management"),
+    ("mechanical", "Mechanical / Physical Control"),
+    ("biological", "Biological Control"),
+    ("chemical", "Chemical Control"),
+    ("monitoring", "Monitoring / Training"),
+    ("other", "Other"),
+]
+
 CAPA_STATE_SELECTION = [
     ("open", "Open"),
     ("in_progress", "In Progress"),
@@ -84,6 +95,15 @@ class FieldOperationPestCapa(models.Model):
         string="Action Type",
         required=True,
         default="corrective",
+    )
+    action_category = fields.Selection(
+        CAPA_ACTION_CATEGORY_SELECTION,
+        string="IPM Action Category",
+        required=True,
+        default="other",
+        index=True,
+        help="IPM measure hierarchy: prevention and exclusion first, chemical "
+        "control as the last resort.",
     )
     problem = fields.Text(string="Problem", required=True)
     root_cause = fields.Text(string="Root Cause")

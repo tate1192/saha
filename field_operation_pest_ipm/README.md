@@ -1,7 +1,7 @@
 # Field Operation Pest IPM
 
 > Haşere kontrol servisleri için entegre zararlı yönetimi (IPM) izleme katmanı.
-> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.6.0`
+> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.7.0`
 
 ## 1. Genel Bakış
 
@@ -15,21 +15,33 @@ saha izleme verisini tutar:
   denetim kanıtı olduğu için tesisle birlikte silinmez.
 - **Monitoring Stations** (`field.operation.pest.station`): tuzak/istasyon
   kaydı; tip (yem, yapışkan, ışık, feromon, diğer), konum, kroki üzerindeki
-  yüzde koordinatı, aktivite eşiği, hedef zararlı türleri, tekil `IPM-`
-  referansı ve QR kodu. Tespiti veya CAPA aksiyonu olan istasyon silinemez;
-  arşivlenir.
+  yüzde koordinatı, varsayılan eşik modu/değeri, zararlı türü bazlı eşik
+  satırları, hedef zararlı türleri, tekil `IPM-` referansı ve QR kodu. Tespiti,
+  muayenesi veya CAPA aksiyonu olan istasyon silinemez; arşivlenir.
+- **Station Checks** (`field.operation.pest.check`): rutin istasyon muayenesi;
+  tarih, teknisyen, servis bağlantısı, sonuç (Aktivite Yok / Aktivite Var),
+  istasyon durumu (Sağlam / Hasarlı / Kayıp / Temizlik Gerekli), sonraki
+  kontrol tarihi, fotoğraf, not ve bağlı tespitler. Aktivite olmasa da kayıt
+  açılır; böylece "kontrol edildi, aktivite yok" ile "kontrol edilmedi"
+  ayrılır. Referans `CHK-00001` olarak otomatik üretilir.
 - **IPM Detections** (`field.operation.pest.detection`): istasyonda görülen
-  zararlı kaydı; tür, tarih, adet, şiddet, fotoğraf, koordinat, pest servisi
-  (`field.operation`) bağlantısı, alınan aksiyon/öneri ve eşik aşım bayrağı.
-  Servis bağlantısı pest servisi olmalı, aynı müşteri ve şirkete ait olmalıdır.
-  Enlem/boylam -90..90 / -180..180 aralığındadır. Normal kullanıcılar tespit
-  silemez; düzeltme yöneticide kalır.
+  zararlı kaydı; tür, tarih, gözlem türü (canlı/ölü zararlı, dışkı, hasar, iz,
+  yem tüketimi, yuva, diğer), adet, şiddet, fotoğraf, koordinat, pest servisi
+  (`field.operation`) bağlantısı, opsiyonel istasyon muayenesi, alınan
+  aksiyon/öneri ve eşik aşım bayrağı. Servis bağlantısı pest servisi olmalı,
+  aynı müşteri ve şirkete ait olmalıdır. Bağlı servisteki biyosidal uygulama
+  satırları (`field.operation.pesticide`) formda görünür. Enlem/boylam
+  -90..90 / -180..180 aralığındadır. Normal kullanıcılar tespit silemez;
+  düzeltme yöneticide kalır. Eşik aşımında eşikli tespitler için "Create CAPA"
+  aksiyonu kullanılabilir.
 - **Zararlı türü alt kırılımı**: `field.operation.pest.type` bu modül kurulu
   iken iki seviyeli hiyerarşi taşır (`parent_id` / `child_ids`); ör. `Fare` →
   `Ev faresi`, `Lağım faresi`. Görünen ad `Fare / Lağım faresi` olur.
 - **CAPA Actions** (`field.operation.pest.capa`): düzeltici/önleyici faaliyet
-  kaydı; tesis, istasyon/tespit bağlantısı, problem, kök neden, aksiyon planı,
-  sorumlu, açılış/termin/kapanış tarihleri, durum (Açık → Devam Ediyor →
+  kaydı; tesis, istasyon/tespit bağlantısı, IPM müdahale kategorisi (dışlama /
+  kanıtlayıcı önlem, sanitasyon, depolama-habitat düzenlemesi, mekanik,
+  biyolojik, kimyasal, izleme/eğitim, diğer), problem, kök neden, aksiyon
+  planı, sorumlu, açılış/termin/kapanış tarihleri, durum (Açık → Devam Ediyor →
   Tamamlandı → Doğrulandı / İptal) ve etkinlik doğrulaması (etkin / etkin
   değil / bekliyor, doğrulama tarihi, doğrulayan, doğrulama notu). Referans
   `CAPA-00001` olarak otomatik üretilir; termini geçmiş ve kapanmamış aksiyon
@@ -37,7 +49,9 @@ saha izleme verisini tutar:
 - **Threshold Exceeded**: eşiği aşan tespitlerin listesi.
 - **IPM Trend Analysis**: tespitler üzerinde list/pivot/graph ekranları;
   pivot ve graph müşteri → lokasyon kırılımıyla, dönem sütunlarıyla çalışır.
-- **IPM Trend Report (PDF)**: özet göstergeler, dönem bazlı aktivite trend
+- **IPM Trend Report (PDF)**: özet göstergeler, **muayene kapsama KPI'ları**
+  (muayene sayısı, aktivite yok/var, pozitif muayene %, kontrol edilen
+  istasyon / aktif istasyon ve kapsama %), dönem bazlı aktivite trend
   grafiği (CSS çubuklar; eşiği aşan dönemler sarı), müşteri → lokasyon
   satırları × dönem sütunları (adet), hiyerarşik zararlı türü dağılımı, eşik
   aşım tablosu, **problem alanları** (eşiği aşan tesisler; şiddet, etkilenen
@@ -64,12 +78,19 @@ saha izleme verisini tutar:
 - **Kapsam**: seçilen tarih aralığındaki `field.operation.pest.detection`
   kayıtları; isteğe bağlı müşteri, tesis ve zararlı türü filtresi. Üst zararlı
   türü seçilince alt türleri de kapsama girer.
-- **Eşik aşımı**: tespit kaydı anındaki istasyon eşiği `activity_threshold`
-  alanına sunucu tarafından kopyalanır (snapshot); istemci/import değeri kabul
-  edilmez. `is_over_threshold = count > activity_threshold` stored hesaplanır.
-  İstasyonun eşiği sonradan değişse bile eski tespitlerin eşiği ve aşım bayrağı
-  değişmez; yalnız yeni tespitler yeni eşiği alır. Eşik 0 ise her tespit aşım
-  sayılır.
+- **Eşik aşımı**: tespit kaydı anındaki yürürlükteki eşik modu ve değeri
+  `threshold_mode` / `activity_threshold` alanlarına sunucu tarafından
+  kopyalanır (snapshot); istemci/import değeri kabul edilmez. Eşik çözümü:
+  önce tespit türü için istasyon eşik satırı, yoksa üst zararlı türü satırı,
+  yoksa istasyonun varsayılan eşiği. `limit` modunda `count > threshold`,
+  `zero` modunda `count > 0` aşım sayılır; `monitor` modunda hiçbir zaman aşım
+  sayılmaz. İstasyon veya tür eşiği sonradan değişse bile eski tespitlerin
+  snapshot'ı değişmez; yalnız yeni tespitler yeni eşiği alır.
+- **Muayene kapsama KPI'ları**: dönem içindeki `field.operation.pest.check`
+  kayıtları; müşteri/tesis filtreleri uygulanır, zararlı türü filtresi
+  uygulanmaz. Kapsama % = dönemde en az bir kez kontrol edilen farklı
+  istasyon / kapsamdaki aktif istasyon. Pozitif muayene % = aktivite bulunan
+  muayene / toplam muayene.
 - **Dönem**: ay (varsayılan), çeyrek veya yıl. Veri olmayan dönemler sıfır
   olarak görünür; trend çizgisi delikli olmaz.
 - **Adet toplamı**: tespit satırlarındaki `count` alanının toplamı; müşteri
@@ -127,7 +148,8 @@ bileşeniyle eklenecektir.
 
 - Kroki etkileşimli değildir; istasyon koordinatları kayıt altına alınır,
   görsel üzerine yerleştirme henüz yoktur.
-- Eşik istasyon bazındadır; zararlı türü bazlı ayrı eşik tablosu yoktur.
+- Eşikler istasyon varsayılanı + zararlı türü satırı düzeyindedir; tesis/bölge
+  bazlı ayrı eşik profili ve dönemsel kümülatif eşikler yoktur.
 - QR kodu istasyon referansını taşır (`IPM-STATION:<referans>`); mobil okutma
   akışı bu modülün kapsamında değildir.
 - Zararlı türü alt kırılımı iki seviyeyle sınırlıdır; `forms_pest` ve
@@ -138,8 +160,10 @@ bileşeniyle eklenecektir.
 - Trend grafiği JS/canvas kullanmadan CSS çubuklarla çizilir (wkhtmltopdf
   uyumu); çizgi grafiği yoktur. Eşik aşan dönemler hem amber renkle hem `*`
   işaretiyle gösterilir (siyah-beyaz basım için).
-- İstasyon kayıp/hasar durumu takibi ve yıllık derin değerlendirme tarihi alanı
-  bu sürümde yoktur; CAPA kayıtları istasyon/tespit seviyesinde manuel açılır.
+- İstasyon kayıp/hasar durumu muayene kaydında tutulur; yıllık derin
+  değerlendirme tarihi alanı ve otomatik muayene planlama hâlâ yoktur.
+- Muayene kayıtları ve istasyonlar varsayılan olarak ofis/Head Office
+  gruplarına açıktır; saha çalışanı erişimi için atama tabanlı kural ayrı iş.
 - Doğrulanmış (`verified`) CAPA için doğrulama tarihi, doğrulayan ve etkinlik
   sonucu zorunludur; etkinlik alanlarından biri girildiyse üçü birlikte
   doldurulmalıdır.

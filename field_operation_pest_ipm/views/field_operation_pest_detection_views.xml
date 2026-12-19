@@ -38,14 +38,17 @@
                 <field name="site_id" optional="show"/>
                 <field name="partner_id" optional="hide"/>
                 <field name="pest_type_id"/>
+                <field name="observation_type" optional="show"/>
                 <field name="count"/>
                 <field name="activity_threshold"/>
+                <field name="threshold_mode" optional="hide"/>
                 <field name="is_over_threshold"/>
                 <field name="severity" widget="badge"
                        decoration-info="severity == 'low'"
                        decoration-warning="severity == 'medium'"
                        decoration-danger="severity == 'high'"/>
                 <field name="operation_id" optional="hide"/>
+                <field name="check_id" optional="hide"/>
             </list>
         </field>
     </record>
@@ -55,7 +58,20 @@
         <field name="model">field.operation.pest.detection</field>
         <field name="arch" type="xml">
             <form string="IPM Detection">
+                <header>
+                    <button name="action_create_capa" type="object"
+                            string="Create CAPA" class="btn-primary"
+                            invisible="capa_count"/>
+                </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_capas" type="object"
+                                class="oe_stat_button" icon="fa-wrench"
+                                invisible="not capa_count">
+                            <field name="capa_count" widget="statinfo"
+                                   string="CAPA"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1>
@@ -70,11 +86,16 @@
                             <field name="operation_id"
                                    domain="[('service_type_id.type', '=', 'pest')]"
                                    options="{'no_create': True}"/>
+                            <field name="check_id"
+                                   domain="[('station_id', '=', station_id)]"
+                                   options="{'no_create': True}"/>
                         </group>
                         <group>
                             <field name="detection_date"/>
                             <field name="pest_type_id"/>
+                            <field name="observation_type"/>
                             <field name="count"/>
+                            <field name="threshold_mode" readonly="1"/>
                             <field name="activity_threshold" readonly="1"/>
                             <field name="is_over_threshold" readonly="1"/>
                             <field name="severity"/>
@@ -92,6 +113,19 @@
                         <field name="recommendation"/>
                         <field name="note"/>
                     </group>
+                    <notebook>
+                        <page string="Pesticide Applications" name="pesticides">
+                            <field name="pesticide_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="product_id"/>
+                                    <field name="product_qty"/>
+                                    <field name="product_uom"/>
+                                    <field name="used_equipment"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>

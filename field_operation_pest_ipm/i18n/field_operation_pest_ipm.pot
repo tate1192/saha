@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 20:33+0000\n"
-"PO-Revision-Date: 2026-12-19 20:33+0000\n"
+"POT-Creation-Date: 2026-12-19 21:45+0000\n"
+"PO-Revision-Date: 2026-12-19 21:45+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -90,6 +90,29 @@ msgstr ""
 msgid "<strong>Stations:</strong>"
 msgstr ""
 
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
+msgid "A clear check cannot have linked detections."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "A closed action needs a closing date."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "A completed or verified action needs a root cause."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "A detection cannot be linked to a clear station check."
+msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_station_name_uniq
@@ -103,8 +126,25 @@ msgid "A pest type cannot be its own parent."
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
+msgid ""
+"A pest type without a specific line uses the\n"
+"                                    station default threshold mode and value."
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_site_partner_name_active_uniq
 msgid "A site with this name already exists for the customer!"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_check_name_uniq
+msgid "A station check with this reference already exists!"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_station_threshold_station_pest_type_uniq
+msgid "A threshold for this pest type already exists on the station!"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -148,6 +188,18 @@ msgid "Active"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid "Active Stations"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__result__activity
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "Activity Found"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__activity_threshold
 msgid "Activity Threshold"
 msgstr ""
@@ -159,6 +211,7 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_station_activity_threshold_positive
+#: model:ir.model.constraint,message:field_operation_pest_ipm.constraint_field_operation_pest_station_threshold_activity_thresh_d050c5cd
 msgid "Activity threshold cannot be negative!"
 msgstr ""
 
@@ -185,6 +238,11 @@ msgstr ""
 msgid "All sites"
 msgstr ""
 
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "An open or in-progress action cannot have a closing date."
+msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_site_form
@@ -195,6 +253,11 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Avg per Station"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__bait_consumption
+msgid "Bait Consumption"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -211,6 +274,12 @@ msgid ""
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__biological
+msgid "Biological Control"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_form
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_site_form
 msgid "CAPA"
 msgstr ""
@@ -222,14 +291,21 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_site.py:0
 #: model:ir.actions.act_window,name:field_operation_pest_ipm.action_field_operation_pest_ipm_capas
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__capa_ids
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__capa_count
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__capa_ids
 #: model:ir.ui.menu,name:field_operation_pest_ipm.menu_field_operation_pest_ipm_capas
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_capa_list
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_capa_search
 msgid "CAPA Actions"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__capa_count
+msgid "CAPA Count"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -248,6 +324,27 @@ msgid "Catch Analysis by Station Type"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__check_count
+msgid "Check Count"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__check_date
+msgid "Check Date"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
+msgid "Checks"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__chemical
+msgid "Chemical Control"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Closed"
 msgstr ""
@@ -259,9 +356,11 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__company_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__company_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__company_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__company_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__company_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__company_id
 msgid "Company"
 msgstr ""
 
@@ -282,6 +381,36 @@ msgid "Count"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__threshold_mode__limit
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__threshold_mode__limit
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station_threshold__threshold_mode__limit
+msgid "Count Limit"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station_threshold__threshold_mode
+msgid ""
+"Count limit flags counts above the threshold, zero tolerance flags any "
+"detection, and monitoring only never raises a threshold flag."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid "Coverage (%)"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_form
+msgid "Create CAPA"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "Create CAPA Action"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.actions.act_window,help:field_operation_pest_ipm.action_field_operation_pest_ipm_sites
 msgid "Create a customer site to place the IPM monitoring stations."
 msgstr ""
@@ -293,24 +422,29 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__create_uid
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__create_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__create_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__create_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__create_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__create_uid
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__create_date
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__create_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__create_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__create_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__create_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__create_date
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__create_date
 msgid "Created on"
 msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__partner_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__partner_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__partner_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__partner_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__partner_id
@@ -332,8 +466,35 @@ msgid "Customers"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__damage
+msgid "Damage"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__station_condition__damaged
+msgid "Damaged"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Date"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__dead
+msgid "Dead Pest"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__threshold_mode
+msgid "Default Threshold Mode"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station__activity_threshold
+msgid ""
+"Default maximum allowed count when the threshold mode is Count Limit. Zero "
+"tolerance flags any detection; monitoring only never raises a flag."
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -344,6 +505,7 @@ msgid "Detection"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__detection_count
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__detection_count
 msgid "Detection Count"
 msgstr ""
@@ -361,27 +523,25 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__detection_ids
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__detection_count
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__detection_ids
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_form
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
 msgid "Detections"
 msgstr ""
 
 #. module: field_operation_pest_ipm
-#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station__activity_threshold
-msgid ""
-"Detections with a count above this threshold are flagged. Zero flags any "
-"detection."
-msgstr ""
-
-#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__display_name
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__display_name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__display_name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__display_name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__display_name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__display_name
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__display_name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_type__display_name
 msgid "Display Name"
 msgstr ""
@@ -389,6 +549,11 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__state__done
 msgid "Done"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__droppings
+msgid "Droppings"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -404,6 +569,18 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__effectiveness__effective
 msgid "Effective"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__activity_threshold
+msgid ""
+"Effective activity threshold at the time the detection was recorded; later "
+"station or pest type threshold changes do not rewrite history."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__threshold_mode
+msgid "Effective threshold mode at the time the detection was recorded."
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -431,6 +608,11 @@ msgid "End Date"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__exclusion
+msgid "Exclusion / Proofing"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model,name:field_operation_pest_ipm.model_field_operation_pest_type
 msgid "Field Operation Pest Type"
 msgstr ""
@@ -438,6 +620,11 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__operation_id
 msgid "Field operation during which the detection was recorded."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_check__operation_id
+msgid "Field operation during which the station was checked."
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -468,12 +655,20 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_type__id
 msgid "ID"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__action_category
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_capa_search
+msgid "IPM Action Category"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -515,31 +710,64 @@ msgid "IPM Trend Report"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_capa__action_category
+msgid ""
+"IPM measure hierarchy: prevention and exclusion first, chemical control as "
+"the last resort."
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__state__in_progress
 msgid "In Progress"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid "Inspected Stations"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid "Inspection Coverage"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__user_id
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "Inspector"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__write_uid
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__write_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__write_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__write_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__write_uid
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__write_uid
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__write_date
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__write_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__write_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__write_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__write_date
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__write_date
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__write_date
 msgid "Last Updated on"
 msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__latitude
 msgid "Latitude"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "Latitude must be between -90 and 90."
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -565,6 +793,11 @@ msgid "Light Trap"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__live
+msgid "Live Pest"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__location
 msgid "Location"
 msgstr ""
@@ -575,13 +808,46 @@ msgid "Longitude"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "Longitude must be between -180 and 180."
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__severity__low
 msgid "Low"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station_threshold__activity_threshold
+msgid "Maximum allowed count when the threshold mode is Count Limit."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__mechanical
+msgid "Mechanical / Physical Control"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__severity__medium
 msgid "Medium"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__station_condition__missing
+msgid "Missing"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__monitoring
+msgid "Monitoring / Training"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__threshold_mode__monitor
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__threshold_mode__monitor
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station_threshold__threshold_mode__monitor
+msgid "Monitoring Only"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -607,10 +873,49 @@ msgid "Month"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "Needs Attention"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__station_condition__needs_cleaning
+msgid "Needs Cleaning"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__nest
+msgid "Nest"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #. odoo-python
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
 msgid "New"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
+msgid "New Check"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
+msgid "New Station Check"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__next_check_date
+msgid "Next Check"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__result__clear
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "No Activity"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -654,6 +959,7 @@ msgid "Not Effective"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__note
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__note
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_site__note
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__note
@@ -665,6 +971,16 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__count
 msgid "Number of pests observed at the station."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_check__station_condition__ok
+msgid "OK"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__observation_type
+msgid "Observation Type"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -688,6 +1004,13 @@ msgid "Opened On"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__check_id
+msgid "Optional routine check during which the detection was found."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__other
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__other
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__station_type__other
 msgid "Other"
 msgstr ""
@@ -722,6 +1045,7 @@ msgid "Pending"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_search
 msgid "Period"
 msgstr ""
@@ -755,6 +1079,11 @@ msgid "Pest Control Monitoring Station"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model,name:field_operation_pest_ipm.model_field_operation_pest_check
+msgid "Pest Control Station Check"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Pest Count"
 msgstr ""
@@ -777,14 +1106,26 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__pest_type_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__pest_type_id
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_search
 msgid "Pest Type"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model,name:field_operation_pest_ipm.model_field_operation_pest_station_threshold
+msgid "Pest Type Activity Threshold"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Pest Type Distribution"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__threshold_ids
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
+msgid "Pest Type Thresholds"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -800,11 +1141,18 @@ msgid ""
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__pesticide_ids
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_form
+msgid "Pesticide Applications"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__station_type__pheromone
 msgid "Pheromone Trap"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__photo
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__photo
 msgid "Photo"
 msgstr ""
@@ -817,6 +1165,11 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__position_y
 msgid "Position Y (%)"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid "Positive Checks (%)"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -883,12 +1236,18 @@ msgid "Record pest detections found on the monitoring stations."
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.actions.act_window,help:field_operation_pest_ipm.action_field_operation_pest_ipm_checks
+msgid "Record routine station checks, including zero-activity visits."
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Ref"
 msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__name
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__name
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__name
 msgid "Reference"
 msgstr ""
@@ -901,8 +1260,27 @@ msgid "Responsible"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__result
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_form
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "Result"
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__root_cause
 msgid "Root Cause"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+msgid ""
+"Routine station checks in the period; coverage compares inspected stations "
+"with active stations in the selected customer/site scope."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__sanitation
+msgid "Sanitation / Housekeeping"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -916,6 +1294,7 @@ msgid "Scope"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__operation_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__operation_id
 msgid "Service"
 msgstr ""
@@ -955,10 +1334,12 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__site_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__site_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__site_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__site_id
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_capa_search
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_search
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_search
 msgid "Site"
@@ -1007,10 +1388,35 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__station_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__station_id
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__station_id
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__station_id
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_detection_search
 msgid "Station"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__check_id
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_form
+msgid "Station Check"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
+#: model:ir.actions.act_window,name:field_operation_pest_ipm.action_field_operation_pest_ipm_checks
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station__check_ids
+#: model:ir.ui.menu,name:field_operation_pest_ipm.menu_field_operation_pest_ipm_checks
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_list
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_search
+msgid "Station Checks"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_check__station_condition
+msgid "Station Condition"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -1018,13 +1424,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_search
 msgid "Station Type"
-msgstr ""
-
-#. module: field_operation_pest_ipm
-#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__activity_threshold
-msgid ""
-"Station activity threshold at the time the detection was recorded; later "
-"station threshold changes do not rewrite history."
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -1046,10 +1445,23 @@ msgid "Stations Affected"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
+msgid ""
+"Stations that still have detections, checks or CAPA actions cannot be "
+"deleted; archive the station instead."
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_capa__state
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_capa_search
 msgid "Status"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_capa__action_category__storage
+msgid "Storage / Habitat Management"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -1098,8 +1510,39 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
 msgid "The linked service must be a pest control service."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
+msgid "The linked service must belong to the same company as the check."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "The linked service must belong to the same company as the detection."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
+msgid "The linked service must belong to the same customer as the check."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "The linked service must belong to the same customer as the detection."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_check.py:0
+msgid "The next check date cannot be before the check date."
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -1112,8 +1555,20 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "The station check must belong to the same station."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
 msgid "The station must belong to the selected site."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "The verification date cannot be before the closing date."
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -1124,6 +1579,7 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__activity_threshold
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__activity_threshold
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Threshold"
 msgstr ""
@@ -1133,6 +1589,25 @@ msgstr ""
 #: model:ir.ui.menu,name:field_operation_pest_ipm.menu_field_operation_pest_ipm_exceeded
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Threshold Exceeded"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_detection__threshold_mode
+#: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_station_threshold__threshold_mode
+msgid "Threshold Mode"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
+msgid "Threshold exceedance on %(station)s: %(pest)s (%(count)s)"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_station__threshold_mode
+msgid ""
+"Threshold rule used unless the pest type has a station-specific threshold "
+"line."
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -1148,6 +1623,11 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Total"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__observation_type__track
+msgid "Tracks"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -1182,6 +1662,18 @@ msgid "Vertical position of the station on the site floor plan, in percent."
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_check_form
+msgid "Visit"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields,help:field_operation_pest_ipm.field_field_operation_pest_detection__observation_type
+msgid ""
+"What was actually observed: a live or dead pest, droppings, tracks, damage, "
+"bait consumption or a nest."
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "Worst Count / Threshold"
 msgstr ""
@@ -1189,6 +1681,13 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_ipm_wizard__group_by__year
 msgid "Year"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_detection__threshold_mode__zero
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station__threshold_mode__zero
+#: model:ir.model.fields.selection,name:field_operation_pest_ipm.selection__field_operation_pest_station_threshold__threshold_mode__zero
+msgid "Zero Tolerance"
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -1204,58 +1703,4 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "on"
-msgstr ""
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
-msgid "The linked service must belong to the same customer as the detection."
-msgstr ""
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
-msgid "The linked service must belong to the same company as the detection."
-msgstr ""
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
-msgid "Latitude must be between -90 and 90."
-msgstr ""
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
-msgid "Longitude must be between -180 and 180."
-msgstr ""
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
-msgid "The verification date cannot be before the closing date."
-msgstr ""
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
-msgid "A closed action needs a closing date."
-msgstr ""
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
-msgid "An open or in-progress action cannot have a closing date."
-msgstr ""
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
-msgid "A completed or verified action needs a root cause."
-msgstr ""
-
-#. module: field_operation_pest_ipm
-#. odoo-python
-#: code:addons/field_operation_pest_ipm/models/field_operation_pest_station.py:0
-msgid "Stations that still have detections or CAPA actions cannot be deleted; archive the station instead."
 msgstr ""

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_field_operation_pest_check_list" model="ir.ui.view">
+        <field name="name">field.operation.pest.check.list</field>
+        <field name="model">field.operation.pest.check</field>
+        <field name="arch" type="xml">
+            <list string="Station Checks">
+                <field name="name"/>
+                <field name="check_date"/>
+                <field name="station_id"/>
+                <field name="site_id" optional="show"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="user_id"/>
+                <field name="result" widget="badge"
+                       decoration-success="result == 'clear'"
+                       decoration-danger="result == 'activity'"/>
+                <field name="station_condition"/>
+                <field name="next_check_date" optional="show"/>
+                <field name="detection_count" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_check_form" model="ir.ui.view">
+        <field name="name">field.operation.pest.check.form</field>
+        <field name="model">field.operation.pest.check</field>
+        <field name="arch" type="xml">
+            <form string="Station Check">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_detections" type="object"
+                                class="oe_stat_button" icon="fa-bug"
+                                invisible="not detection_count">
+                            <field name="detection_count" widget="statinfo"
+                                   string="Detections"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Visit">
+                            <field name="station_id"/>
+                            <field name="site_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="check_date"/>
+                            <field name="user_id"/>
+                            <field name="operation_id"
+                                   domain="[('service_type_id.type', '=', 'pest')]"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group string="Result">
+                            <field name="result"/>
+                            <field name="station_condition"/>
+                            <field name="next_check_date"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"
+                                   readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="photo" widget="image"/>
+                        <field name="note"/>
+                    </group>
+                    <notebook>
+                        <page string="Detections" name="detections">
+                            <field name="detection_ids"
+                                   context="{'default_station_id': station_id, 'default_check_id': id, 'default_detection_date': check_date}">
+                                <list editable="bottom">
+                                    <field name="detection_date"/>
+                                    <field name="pest_type_id"/>
+                                    <field name="observation_type"/>
+                                    <field name="count"/>
+                                    <field name="activity_threshold" readonly="1"/>
+                                    <field name="is_over_threshold" widget="boolean"/>
+                                    <field name="severity"/>
+                                    <field name="station_id" optional="hide"/>
+                                    <field name="check_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_check_search" model="ir.ui.view">
+        <field name="name">field.operation.pest.check.search</field>
+        <field name="model">field.operation.pest.check</field>
+        <field name="arch" type="xml">
+            <search string="Station Checks">
+                <field name="name"/>
+                <field name="station_id"/>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <field name="check_date"/>
+                <filter name="filter_period" string="Period" date="check_date"/>
+                <separator/>
+                <filter name="filter_activity" string="Activity Found"
+                        domain="[('result', '=', 'activity')]"/>
+                <filter name="filter_clear" string="No Activity"
+                        domain="[('result', '=', 'clear')]"/>
+                <filter name="filter_problem_condition" string="Needs Attention"
+                        domain="[('station_condition', '!=', 'ok')]"/>
+                <separator/>
+                <filter name="group_site" string="Site"
+                        context="{'group_by': 'site_id'}"/>
+                <filter name="group_station" string="Station"
+                        context="{'group_by': 'station_id'}"/>
+                <filter name="group_user" string="Inspector"
+                        context="{'group_by': 'user_id'}"/>
+                <filter name="group_result" string="Result"
+                        context="{'group_by': 'result'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pest_ipm_checks" model="ir.actions.act_window">
+        <field name="name">Station Checks</field>
+        <field name="res_model">field.operation.pest.check</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_field_operation_pest_check_search"/>
+        <field name="group_ids" eval="[(4, ref('field_operation.service_group_all'))]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record routine station checks, including zero-activity visits.
+            </p>
+        </field>
+    </record>
+
+</odoo>
