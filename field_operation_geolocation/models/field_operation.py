@@ -116,6 +116,43 @@ class FieldOperation(models.Model):
             ("start_date", ">=", previous_day),
         ]
 
+    @api.model
+    def _day_operations_for_team(self, team, day):
+        """The operations of one team and day, in their current route order.
+
+        Shared by the daily plan wizard and the dispatcher route board so the
+        two screens always agree on which jobs belong to the day and in which
+        order. A dispatcher who already fixed the order gets it back, and a job
+        added afterwards must not wipe that order: sequenced stops keep their
+        saved position, the new ones land at the end (earliest start first). A
+        day without any manual order keeps the planned start time order.
+        """
+        if not team or not day:
+            return self.browse()
+        domain = [
+            ("team_id", "=", team.id),
+            ("status", "not in", ("done", "cancel")),
+        ] + self._plan_day_domain(day)
+        operations = self.search(domain, order="start_date asc, sequence asc, id asc")
+        sequenced = operations.filtered("route_sequence").sorted(
+            lambda operation: (
+                operation.route_sequence,
+                operation.start_date,
+                operation.id,
+            )
+        )
+        unsequenced = (operations - sequenced).sorted(
+            lambda operation: (
+                operation.start_date,
+                operation.sequence or 0,
+                operation.id,
+            )
+        )
+        return operations.browse(
+            [operation.id for operation in sequenced]
+            + [operation.id for operation in unsequenced]
+        )
+
     def _sorted_for_route(self):
         """The records in driving order: saved route order, then start time.
 

@@ -3,7 +3,7 @@
 > **"Günün Rotaları"** — ofis/dispeçer için tek ekranlık harita panosu: günün tüm
 > ekiplerinin rotaları, her takım kendi renginde, sağ panelde filtreler, canlı
 > konumlar. Odoo 19 · AGPL-3 · Softteknik Bilişim
-> Modül: `apps/saha/field_operation_geolocation_board` · `19.0.1.2.0`
+> Modül: `apps/saha/field_operation_geolocation_board` · `19.0.1.3.0`
 
 Bu modül `field_operation_geolocation`'ın üzerine **opsiyonel** bir köprü modüldür.
 Pano istenmeyen veritabanlarına kendiliğinden kurulmasın diye `auto_install=False`
@@ -34,10 +34,11 @@ kurulum sırasında otomatik gelir. Mevcut planlama sihirbazını değiştirmez;
   yenileme için `POST /field_operation_geolocation_board/live` (`team_ids`).
 - İş mantığı modelde: `field.operation.team._day_board_data(day, team_ids=None)` ve
   `_live_positions(team_ids=None)` → `TransactionCase` ile test edilir.
-- Sıralama **plan sihirbazıyla ortak**: `field_operation_geolocation` 19.0.1.8.0
-  ve üzerinde varsa `field.operation._day_operations_for_team` kullanılır; daha
-  eski sürümlerde aynı gün/sıra `_board_legacy_day_operations` fallback'i ile
-  üretilir. Böylece pano ile plan ekranı aynı günü ve aynı sırayı gösterir.
+- Sıralama **plan sihirbazıyla ortak**: `field_operation_geolocation` 19.0.1.10.0
+  ve üzerinde `field.operation._day_operations_for_team` kullanılır (plan sihirbazı
+  da aynı metodu çağırır); daha eski sürümlerde aynı gün/sıra
+  `_board_legacy_day_operations` fallback'i ile üretilir. Böylece pano ile plan
+  ekranı aynı günü ve aynı sırayı gösterir.
 - Yetki: menü/aksiyon **Head Office** (`field_operation.service_group_all`) grubuna
   açıktır; uçlar da aynı grubu ister (`AccessError`). Saha çalışanı panoyu göremez.
   Kayıt kuralları gereği kullanıcı yalnız görebildiği işleri/takımları alır.
@@ -62,10 +63,12 @@ kurulum sırasında otomatik gelir. Mevcut planlama sihirbazını değiştirmez;
   (uçlar), `static/src/js/day_board_action.js` (OWL client action + tarih/filtre/
   polling), `day_board_map.js` (Leaflet katmanları), `day_board_helpers.js`,
   `static/src/xml/day_board.xml` (OWL şablonları), `static/src/scss/day_board.scss`,
-  `views/day_board_views.xml` (client action + menü + takım butonu), `i18n/tr.po`.
+  `views/day_board_views.xml` (client action + menü + takım butonu), `i18n/tr.po`,
+  `i18n/field_operation_geolocation_board.pot`.
 - Renkler Odoo kanban paletidir (`team.color`, 0–11); `color=0` olan takıma boş
-  renklerden otomatik atanır.
-- Test: `tests/test_day_board.py` (22 test): sıra, kapalı döngü, konumsuz durak,
+  renklerden otomatik atanır; açık renk seçilmiş takımların rengi otomatiklere
+  kaptırılmaz.
+- Test: `tests/test_day_board.py` (24 test): sıra, kapalı döngü, konumsuz durak,
   renk, canlı konum, plan sihirbazı ile aynı sıra, yetki ve geçersiz tarih.
 
 ## Kurulum / doğrulama
