@@ -216,9 +216,19 @@ export class DayBoardMap extends Component {
         if (team.geometry.length < 2) {
             return;
         }
+        const weight = this.props.soloId ? 6 : 4;
+        // A pale halo under the line keeps dark team colours visible on the
+        // inverted (dark scheme) tiles and on busy satellite-like imagery.
+        L.polyline(team.geometry, {
+            color: "#ffffff",
+            weight: weight + 4,
+            opacity: 0.7,
+            lineJoin: "round",
+            interactive: false,
+        }).addTo(this.staticLayer);
         L.polyline(team.geometry, {
             color: team.color,
-            weight: this.props.soloId ? 6 : 4,
+            weight,
             opacity: this.props.soloId ? 0.95 : 0.8,
             lineJoin: "round",
         }).addTo(this.staticLayer);

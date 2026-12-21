@@ -132,6 +132,11 @@
     color: #adb5bd;
 }
 
+.o_board_legend_swatch {
+    // Diffuse colours sit on a dark surface here: flip the outline to light.
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
 .o_board_legend {
     background: #262626;
     border-color: #3a3a3a;

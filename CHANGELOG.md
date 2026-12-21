@@ -28,7 +28,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_forms_pest` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Pest |
 | `field_operation_gantt` | `19.0.1.2.0` | AGPL-3 | Field Operation Gantt |
 | `field_operation_geolocation` | `19.0.1.11.0` | AGPL-3 | Field Operation Geolocation |
-| `field_operation_geolocation_board` | `19.0.1.4.0` | AGPL-3 | Field Operation Route Board |
+| `field_operation_geolocation_board` | `19.0.1.5.0` | AGPL-3 | Field Operation Route Board |
 | `field_operation_grease_duct` | `19.0.1.2.0` | AGPL-3 | Field Operation Grease Duct |
 | `field_operation_holiday` | `19.0.1.1.0` | AGPL-3 | Field Operation Time Off |
 | `field_operation_invoice` | `19.0.1.0.1` | AGPL-3 | Field Operation Invoice |
@@ -48,6 +48,20 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_geolocation_board: 19.0.1.5.0] — 2026-12-21 — #134
+
+### Rota panosu: renk paleti (neonlar çıktı, dark mode için halo)
+
+- **Otomatik renk havuzu sadeleşti:** 11 Odoo kanban rengi + Odoo secondary
+  paletinin soluk yarısı (23 renk). Neon kuyruk (`#ea00ff`, `#04ff00`, `#00d0ff`
+  ...) ve neredeyse siyah tonlar (`#173e43`, `#5e0231`) havuzdan çıkarıldı;
+  açıkça seçilmiş `team.color` renkleri yine dokunulmadan kullanılıyor.
+- **Dark mode:** haritada çizginin altına açık renk halo eklendi (koyu takım
+  rengi ters çevrilmiş tile'larda da görünür); kenar çubuğu şeritlerine ince
+  kenarlık (açık temada koyu, koyu temada açık).
+- **Test:** `test_the_automatic_palette_has_no_neon_and_no_near_black` (doygunluk
+  ≤ 0.9, parlaklık ≥ 0.1, havuzda tekrar yok); board 26 test.
 
 ## [field_operation_geolocation: 19.0.1.11.0] — 2026-12-21 — #133
 

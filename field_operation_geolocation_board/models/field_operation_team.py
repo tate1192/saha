@@ -34,53 +34,29 @@ BOARD_COLORS = (
     "#9872e6",
 )
 
-#: Extra colours for the automatic assignment (Odoo's ``$o-colors-secondary``).
-#: A team whose ``color`` was never picked by hand gets a stable colour out of
-#: this larger pool, so a day with more than eleven teams stays readable.
+#: Extra colours for the automatic assignment: the muted half of Odoo's
+#: ``$o-colors-secondary`` (the same list as the web module's
+#: ``secondary_variables.scss``). The neon tail (``#ea00ff``, ``#04ff00``,
+#: ``#00d0ff``...: saturation 1.0) and the
+#: near-black entries (``#173e43``, ``#5e0231``: luminance 0.04) are left out on
+#: purpose: the board draws the route on the map in both the light and the dark
+#: colour scheme (the dark scheme inverts the tiles), and those two extremes
+#: either glare or disappear. A team whose ``color`` was never picked by hand gets
+#: a stable colour out of this pool, so a day with more than eleven teams stays
+#: readable.
 BOARD_AUTO_COLORS = BOARD_COLORS[1:] + (
     "#aa4b6b",
     "#30c381",
     "#97743a",
     "#f7cd1f",
     "#4285f4",
-    "#8e24aa",
-    "#d6145f",
-    "#173e43",
     "#348f50",
-    "#aa3a38",
-    "#795548",
-    "#5e0231",
     "#6be585",
     "#999966",
     "#e9d362",
     "#b56969",
     "#bdc3c7",
     "#649173",
-    "#ea00ff",
-    "#ff0026",
-    "#8bcc00",
-    "#00bfaf",
-    "#006aff",
-    "#af00bf",
-    "#bf001d",
-    "#bf6300",
-    "#8cff00",
-    "#00f2ff",
-    "#004ab3",
-    "#ff00d0",
-    "#ffa600",
-    "#3acc00",
-    "#00b6bf",
-    "#0048ff",
-    "#bf7c00",
-    "#04ff00",
-    "#00d0ff",
-    "#0036bf",
-    "#ff008c",
-    "#00bf49",
-    "#0092b3",
-    "#0004ff",
-    "#b20062",
 )
 
 DEFAULT_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"

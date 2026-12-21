@@ -3,7 +3,7 @@
 > **"Günün Rotaları"** — ofis/dispeçer için tek ekranlık harita panosu: günün tüm
 > ekiplerinin rotaları, her takım kendi renginde, sağ panelde filtreler, canlı
 > konumlar. Odoo 19 · AGPL-3 · Softteknik Bilişim
-> Modül: `apps/saha/field_operation_geolocation_board` · `19.0.1.4.0`
+> Modül: `apps/saha/field_operation_geolocation_board` · `19.0.1.5.0`
 
 Bu modül `field_operation_geolocation`'ın üzerine **opsiyonel** bir köprü modüldür.
 Pano istenmeyen veritabanlarına kendiliğinden kurulmasın diye `auto_install=False`
@@ -71,8 +71,11 @@ kurulum sırasında otomatik gelir. Mevcut planlama sihirbazını değiştirmez;
   `i18n/field_operation_geolocation_board.pot`.
 - Renkler Odoo kanban paletidir (`team.color`, 0–11); `color=0` olan takıma boş
   renklerden otomatik atanır; açık renk seçilmiş takımların rengi otomatiklere
-  kaptırılmaz.
-- Test: `tests/test_day_board.py` (25 test): sıra, kapalı döngü, konumsuz durak,
+  kaptırılmaz. Otomatik havuz 11 kanban rengi + Odoo secondary paletinin soluk
+  yarısıdır (23 renk); neon (`$o-colors-secondary` kuyruğu) ve neredeyse siyah
+  tonlar havuzda yoktur. Haritada çizginin altında açık bir halo vardır, böylece
+  koyu takım renkleri dark mode'un ters çevrilmiş tile'larında da görünür kalır.
+- Test: `tests/test_day_board.py` (26 test): sıra, kapalı döngü, konumsuz durak,
   renk, canlı konum, plan sihirbazı ile aynı sıra, yetki ve geçersiz tarih.
 
 ## Kurulum / doğrulama

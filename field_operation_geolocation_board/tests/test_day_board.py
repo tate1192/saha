@@ -314,6 +314,35 @@ class TestDayBoard(TransactionCase):
             "without a start point the route begins at the first located stop",
         )
 
+    def test_the_automatic_palette_has_no_neon_and_no_near_black(self):
+        def channels(color):
+            return [int(color[index : index + 2], 16) for index in (1, 3, 5)]
+
+        self.assertEqual(
+            len(BOARD_AUTO_COLORS),
+            len(set(BOARD_AUTO_COLORS)),
+            "an automatic colour must not appear twice in the pool",
+        )
+        for color in BOARD_AUTO_COLORS:
+            red, green, blue = channels(color)
+            high, low = max(red, green, blue), min(red, green, blue)
+            saturation = 0 if not high else (high - low) / high
+            self.assertLessEqual(
+                saturation, 0.9, f"{color} is a neon colour the dark map cannot show"
+            )
+            linear = [
+                channel / 255 / 12.92
+                if channel / 255 <= 0.03928
+                else ((channel / 255 + 0.055) / 1.055) ** 2.4
+                for channel in (red, green, blue)
+            ]
+            luminance = (
+                0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+            )
+            self.assertGreaterEqual(
+                luminance, 0.1, f"{color} is too dark for the inverted dark tiles"
+            )
+
     def test_auto_colours_stay_unique_for_many_teams(self):
         used_colors = set()
         colors = []
