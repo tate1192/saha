@@ -81,7 +81,6 @@ BOARD_AUTO_COLORS = BOARD_COLORS[1:] + (
     "#0092b3",
     "#0004ff",
     "#b20062",
-    "#649173",
 )
 
 DEFAULT_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -254,7 +253,7 @@ class FieldOperationTeam(models.Model):
     def _board_day_operations(self, team, day):
         """The day's operations in route order, shared with the plan wizard.
 
-        ``field_operation_geolocation`` >= 19.0.1.8.0 exposes
+        ``field_operation_geolocation`` >= 19.0.1.10.0 exposes
         ``_day_operations_for_team`` (the plan wizard and the board use the same
         order). The board also installs on the older 19.0.1.6.x versions of that
         module, where the same order is kept inside the plan wizard only: the
@@ -363,7 +362,14 @@ class FieldOperationTeam(models.Model):
 
         teams = self.search(self._board_team_domain(team_ids), order="sequence, id")
 
-        used_colors = set()
+        # Reserve every explicitly chosen team colour before the automatic
+        # assignment runs, so an uncoloured team never takes the same hex as a
+        # coloured team that appears later in the list.
+        used_colors = {
+            BOARD_COLORS[team.color]
+            for team in teams
+            if 0 < team.color < len(BOARD_COLORS)
+        }
         payload_teams = [team._board_team_data(day, used_colors) for team in teams]
 
         Operation = self.env["field.operation"]

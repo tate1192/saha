@@ -126,36 +126,8 @@ class FieldOperationRoutePlan(models.TransientModel):
     def _day_operations(self):
         """The operations of this team and day, in their current route order."""
         self.ensure_one()
-        Operation = self.env["field.operation"]
-        domain = [
-            ("team_id", "=", self.team_id.id),
-            ("status", "not in", ("done", "cancel")),
-        ] + Operation._plan_day_domain(self.date)
-        operations = Operation.search(
-            domain, order="start_date asc, sequence asc, id asc"
-        )
-        # A dispatcher who already fixed this day's order gets it back, and a
-        # job added afterwards must not wipe that order: sequenced stops keep
-        # their saved position, the new ones land at the end (earliest start
-        # first) where the dispatcher can see and place them. A day without any
-        # manual order keeps the planned start time order.
-        sequenced = operations.filtered("route_sequence").sorted(
-            lambda operation: (
-                operation.route_sequence,
-                operation.start_date,
-                operation.id,
-            )
-        )
-        unsequenced = (operations - sequenced).sorted(
-            lambda operation: (
-                operation.start_date,
-                operation.sequence or 0,
-                operation.id,
-            )
-        )
-        return operations.browse(
-            [operation.id for operation in sequenced]
-            + [operation.id for operation in unsequenced]
+        return self.env["field.operation"]._day_operations_for_team(
+            self.team_id, self.date
         )
 
     def _load_stops(self):

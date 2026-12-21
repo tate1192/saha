@@ -5,7 +5,7 @@
 > rota planlama ve rota/çoklu nokta harita bağlantıları. Servis formu
 > (`field.operation.forms`) kısayolları `field_operation_forms_ext` modülündedir;
 > bu modül artık `field_operation_forms`'a **bağımlı değildir**.
-> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.9.0`
+> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.10.0`
 > Modül: `apps/saha/field_operation_geolocation` · 40 dosya · 2 yeni model + 5 genişletme
 
 Bu doküman modül kodundan üretilmiştir (manifest + Python + XML + JS). Kodda kanıtı
@@ -173,7 +173,7 @@ ve `action_show_route_history` harita yoksa OSM / **GraphHopper** URL'ini elle k
 | Günü aç | *Saha Servisi* listesi + *Today (running)* / *Tomorrow (running)* filtresi | `search_default_plan_today` / `plan_tomorrow` (context) + `search_default_group_team_id`; plan sihirbazının domain'i `status not in (done, cancel)`; ayrı menü yok |
 | Takımın rotası | takım formunda *Today's Route* / *Tomorrow's Route* | `action_show_day_route(day)` → sihirbaz (`target=new`) |
 | İş listesi/formu | *Saha Servisi* listesinde ⚙ Actions > **Route Plan**; iş formundaki **Route Plan** butonu | `field.operation.action_open_route_plan()`: seçili satırların takımı ve **yerel günü** ile sihirbazı açar (seçim yoksa bugün + kullanıcının takımı) |
-| Durakları topla | `_load_stops()` | `_plan_day_domain(day)` + takım; `start_date` sırası; kayıtlı manuel sıra (`route_sequence`) varsa o sıra — sırasız yeni işler sona eklenir |
+| Durakları topla | `_day_operations_for_team(team, day)` | `_plan_day_domain(day)` + takım; `start_date` sırası; kayıtlı manuel sıra (`route_sequence`) varsa o sıra — sırasız yeni işler sona eklenir; plan sihirbazı ve rota panosu aynı yardımcıyı kullanır |
 | Kontrol | `_compute_route()` | bacak bacak haversine km (`leg_km` satırda compute), başlangıç → duraklar → başlangıç toplamı ve `return_km`; nearest-neighbour + 2-opt önerisi (dönüş bacağı maliyete dahil); kazanç **≥ %15 ve ≥ 5 km** ise "tutarsız" |
 | Düzelt | *Suggest Order* / sürükle-bırak | satır `sequence` 10, 20, 30…; *Save Order* → `route_sequence` (isteğe bağlı saat kaydırma — yalnız plan günü başlayan duraklar) |
 | Haritada aç | *Open Map* | başlangıç → duraklar → başlangıç (kapalı döngü); konumsuzlar atlanır ve bus bildirimiyle bildirilir; 2'den az konumlu durak varsa önce **Durakları Konumlandır** |

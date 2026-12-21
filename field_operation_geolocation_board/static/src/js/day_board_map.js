@@ -25,6 +25,7 @@ export class DayBoardMap extends Component {
         showLive: Boolean,
         tileUrl: String,
         attribution: String,
+        fitDate: { type: String, optional: true },
         onOpenOperation: Function,
         onReady: Function,
     };
@@ -35,6 +36,8 @@ export class DayBoardMap extends Component {
         this.staticLayer = null;
         this.liveLayer = null;
         this._staticSignature = "";
+        this._liveSignature = "";
+        this._fittedDate = null;
         onMounted(() => {
             this._initMap();
             this.props.onReady({
@@ -55,6 +58,7 @@ export class DayBoardMap extends Component {
                 this.props.selected,
                 this.props.soloId,
                 this.props.showLive,
+                this.props.fitDate,
             ]
         );
     }
@@ -132,39 +136,80 @@ export class DayBoardMap extends Component {
         if (!this.map || !this.staticLayer || !this.liveLayer) {
             return;
         }
-        // The live layer is cheap to redraw and must follow the 45s poll.
-        this.liveLayer.clearLayers();
-        if (this.props.showLive) {
+        // The live layer is cheap to redraw and must follow the 45s poll. It is
+        // only rebuilt when the visible positions really changed, so an open
+        // live popup survives a poll that returns the same data.
+        const liveTeams = this.props.showLive
+            ? this.visibleTeams.filter((team) => team.live)
+            : [];
+        const liveSignature = JSON.stringify(
+            liveTeams.map((team) => [
+                team.id,
+                team.name,
+                team.color,
+                team.live.lat,
+                team.live.lon,
+                team.live.online,
+                team.live.minutes_ago,
+            ])
+        );
+        if (liveSignature !== this._liveSignature) {
+            this._liveSignature = liveSignature;
+            this.liveLayer.clearLayers();
+            for (const team of liveTeams) {
+                this._drawLive(team);
+            }
+        }
+        // The static layer (route lines, stops, start marker) is only rebuilt
+        // when the visible data really changed, so an open stop popup survives
+        // both the poll and unrelated live updates. The signature covers every
+        // field drawn on the layer, not only the geometry, so an edited stop
+        // (time, customer, phone, start point, colour or solo style) is redrawn.
+        const signature = JSON.stringify({
+            solo: Boolean(this.props.soloId),
+            teams: this.visibleTeams.map((team) => ({
+                id: team.id,
+                color: team.color,
+                geometry: team.geometry,
+                start: team.start,
+                stops: team.stops.map((stop) => [
+                    stop.operation_id,
+                    stop.seq,
+                    stop.located,
+                    stop.lat,
+                    stop.lon,
+                    stop.label,
+                    stop.customer,
+                    stop.subject,
+                    stop.district,
+                    stop.address,
+                    stop.phone,
+                    stop.time,
+                    stop.status,
+                    stop.leg_km,
+                ]),
+            })),
+        });
+        if (signature !== this._staticSignature) {
+            this._staticSignature = signature;
+            this.staticLayer.clearLayers();
             for (const team of this.visibleTeams) {
-                if (team.live) {
-                    this._drawLive(team);
+                this._drawPolyline(team);
+                this._drawStart(team);
+                for (const stop of team.stops) {
+                    if (stop.located) {
+                        this._drawStop(team, stop);
+                    }
                 }
             }
         }
-        // The static layer (route lines and stops) is only rebuilt when the
-        // visible set really changed, so an open stop popup survives the poll.
-        const signature = this.visibleTeams
-            .map(
-                (team) =>
-                    `${team.id}:` +
-                    team.geometry.map((point) => point.join(",")).join(";")
-            )
-            .join("|");
-        if (signature === this._staticSignature) {
-            return;
+        // Fit the camera only when a new day's payload arrives, not on every
+        // selection change: the eye button and solo mode control the camera
+        // themselves, and a redraw used to override their focus with fitAll().
+        if (this.props.fitDate && this.props.fitDate !== this._fittedDate) {
+            this._fittedDate = this.props.fitDate;
+            this.fitAll();
         }
-        this._staticSignature = signature;
-        this.staticLayer.clearLayers();
-        for (const team of this.visibleTeams) {
-            this._drawPolyline(team);
-            this._drawStart(team);
-            for (const stop of team.stops) {
-                if (stop.located) {
-                    this._drawStop(team, stop);
-                }
-            }
-        }
-        this.fitAll();
     }
 
     _drawPolyline(team) {

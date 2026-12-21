@@ -5,6 +5,11 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.field_operation_geolocation_board.models.field_operation_team import (
+    BOARD_AUTO_COLORS,
+    BOARD_COLORS,
+)
+
 TUZLA = (40.817, 29.3)
 PENDIK = (40.877, 29.232)
 HOME = (40.99, 29.13)
@@ -307,6 +312,28 @@ class TestDayBoard(TransactionCase):
             colors.append(color)
         self.assertEqual(len(colors), len(set(colors)))
 
+    def test_auto_colours_do_not_take_an_explicit_teams_colour(self):
+        explicit = self.env["field.operation.team"].create(
+            {"name": "Explicit Colour", "sequence": 100, "color": 1}
+        )
+        auto_teams = self.env["field.operation.team"].create(
+            [
+                {"name": f"Auto Colour {index}", "sequence": 10, "color": 0}
+                for index in range(len(BOARD_AUTO_COLORS) + 1)
+            ]
+        )
+        payload = self.env["field.operation.team"]._day_board_data(
+            self.day, team_ids=[explicit.id, *auto_teams.ids]
+        )
+        by_id = {team["id"]: team for team in payload["teams"]}
+        self.assertEqual(by_id[explicit.id]["color"], BOARD_COLORS[1])
+        self.assertNotIn(
+            BOARD_COLORS[1],
+            [by_id[team.id]["color"] for team in auto_teams],
+            "an auto-coloured team must not reuse a colour explicitly chosen "
+            "by another team",
+        )
+
     def test_the_legacy_day_order_matches_the_shared_helper(self):
         """The legacy fallback must agree with the shared helper.
 
@@ -315,7 +342,7 @@ class TestDayBoard(TransactionCase):
         """
         if not hasattr(type(self.env["field.operation"]), "_day_operations_for_team"):
             self.skipTest(
-                "field_operation_geolocation < 19.0.1.8.0 has no shared helper"
+                "field_operation_geolocation < 19.0.1.10.0 has no shared helper"
             )
         self.late.route_sequence = 10
         self.early.route_sequence = 20

@@ -63,6 +63,7 @@ export class DayBoardAction extends Component {
             unassigned: 0,
             map: { tile_url: "", attribution: "" },
             generatedAt: false,
+            fitDate: "",
         });
         const initialTeam = this.props.action?.params?.team_id;
         if (initialTeam) {
@@ -116,6 +117,7 @@ export class DayBoardAction extends Component {
             this.state.unassigned = result.unassigned;
             this.state.map = result.map;
             this.state.generatedAt = result.generated_at;
+            this.state.fitDate = result.date || date;
             this.state.loaded = true;
             this._startLivePolling();
         } catch (error) {
@@ -279,6 +281,7 @@ export class DayBoardAction extends Component {
             return;
         }
         if (!this.isSelected(teamId)) {
+            this.state.selectionTouched = true;
             this.state.selected = [...this.state.selected, teamId];
         }
         this.state.soloId = teamId;
@@ -288,6 +291,9 @@ export class DayBoardAction extends Component {
     toggleLive(event) {
         this.state.showLive = event.target.checked;
         this._startLivePolling();
+        if (this.showLiveRequested) {
+            this._refreshLivePositions();
+        }
     }
 
     toggleFilter(key) {
@@ -389,9 +395,14 @@ export class DayBoardAction extends Component {
 
     fitTeam(teamId) {
         // The eye on a team that is currently filtered out must still work: it
-        // selects the team (so the route is drawn) and centres the camera.
+        // selects the team (so the route is drawn) and centres the camera. A
+        // solo mode for another team would hide it, so leave solo first.
         if (!this.isSelected(teamId)) {
+            this.state.selectionTouched = true;
             this.state.selected = [...this.state.selected, teamId];
+        }
+        if (this.state.soloId && this.state.soloId !== teamId) {
+            this.state.soloId = false;
         }
         if (this.mapApi) {
             this.mapApi.fitTeam(teamId);

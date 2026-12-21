@@ -27,8 +27,8 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_forms_mobile` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Mobile |
 | `field_operation_forms_pest` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Pest |
 | `field_operation_gantt` | `19.0.1.2.0` | AGPL-3 | Field Operation Gantt |
-| `field_operation_geolocation` | `19.0.1.9.0` | AGPL-3 | Field Operation Geolocation |
-| `field_operation_geolocation_board` | `19.0.1.2.0` | AGPL-3 | Field Operation Route Board |
+| `field_operation_geolocation` | `19.0.1.10.0` | AGPL-3 | Field Operation Geolocation |
+| `field_operation_geolocation_board` | `19.0.1.3.0` | AGPL-3 | Field Operation Route Board |
 | `field_operation_grease_duct` | `19.0.1.2.0` | AGPL-3 | Field Operation Grease Duct |
 | `field_operation_holiday` | `19.0.1.1.0` | AGPL-3 | Field Operation Time Off |
 | `field_operation_invoice` | `19.0.1.0.1` | AGPL-3 | Field Operation Invoice |
@@ -48,6 +48,32 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_geolocation: 19.0.1.10.0 · field_operation_geolocation_board: 19.0.1.3.0] — 2026-12-21
+
+### Rota panosu: ortak sıra helper'ı, kamera/katman düzeltmeleri ve i18n
+
+- **Ortak gün/sıra helper'ı:** `field.operation._day_operations_for_team(team, day)`
+  eklendi. Plan sihirbazı (`field.operation.route.plan._day_operations`) ve pano
+  (`field.operation.team._board_day_operations`) aynı metodu çağırıyor; eski
+  geolocation sürümleri için pano fallback'i korunuyor. Panodaki ortak helper
+  eşitlik testi artık skip edilmiyor.
+- **Harita kamerası:** otomatik `fitAll` her statik çizimde değil, yalnız yeni gün
+  verisi geldiğinde çalışıyor; göz ikonu başka bir takımda solo modu kapatıp
+  seçili takıma odaklanıyor; seçim değişiklikleri kamerayı sıfırlamıyor.
+- **Katman imzası:** statik katman imzası durak alanları, başlangıç noktası, renk
+  ve solo stilini içeriyor; canlı katman aynı veri döndüğünde yeniden çizilmiyor
+  (açık canlı popup korunuyor).
+- **Renkler:** otomatik renk havuzundaki kopya `#649173` kaldırıldı; açık renk
+  seçen takımların renkleri otomatik atamadan önce rezerve ediliyor.
+- **Şablon/i18n/doküman:** `day_board.xml` içindeki `t-esc` kullanımları `t-out`
+  yapıldı; `i18n/field_operation_geolocation_board.pot` eklendi; README ve modül
+  tanıtımındaki kurulum/test sayısı bilgileri güncellendi.
+- **Testler:** panoya otomatik/açık renk çakışması regresyon testi eklendi.
+
+**Doğrulama:** temiz veritabanında `-i field_operation_geolocation_board`, ardından
+`-u field_operation_geolocation,field_operation_geolocation_board --test-tags=/field_operation_geolocation_board,/field_operation_geolocation`
+→ `0 failed, 0 error(s) of 89 tests`; `ruff check` ve `changelog_check.py --check` temiz.
 
 ## [field_operation_pest_ipm: 19.0.1.7.0] — 2026-12-20 — #130
 
