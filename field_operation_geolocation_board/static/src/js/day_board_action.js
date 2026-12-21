@@ -101,10 +101,14 @@ export class DayBoardAction extends Component {
         this.state.busy = true;
         this.state.error = false;
         try {
-            const result = await rpc("/field_operation_geolocation_board/day_board", {
-                date,
-                include_done: this.state.showDone,
-            });
+            // Only send the flag when the dispatcher asked for it: without the
+            // parameter the server decides (a past day includes the completed
+            // jobs, today stays the plan of open work).
+            const params = { date };
+            if (this.state.showDone) {
+                params.include_done = true;
+            }
+            const result = await rpc("/field_operation_geolocation_board/day_board", params);
             // A slower answer of an older day must never overwrite the newer one.
             if (token !== this._loadToken || date !== this.state.date) {
                 return;

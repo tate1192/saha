@@ -28,7 +28,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_forms_pest` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Pest |
 | `field_operation_gantt` | `19.0.1.2.0` | AGPL-3 | Field Operation Gantt |
 | `field_operation_geolocation` | `19.0.1.12.0` | AGPL-3 | Field Operation Geolocation |
-| `field_operation_geolocation_board` | `19.0.1.6.0` | AGPL-3 | Field Operation Route Board |
+| `field_operation_geolocation_board` | `19.0.1.6.1` | AGPL-3 | Field Operation Route Board |
 | `field_operation_grease_duct` | `19.0.1.2.0` | AGPL-3 | Field Operation Grease Duct |
 | `field_operation_holiday` | `19.0.1.1.0` | AGPL-3 | Field Operation Time Off |
 | `field_operation_invoice` | `19.0.1.0.1` | AGPL-3 | Field Operation Invoice |
@@ -48,6 +48,16 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_geolocation_board: 19.0.1.6.1] — 2026-12-21 — #136
+
+### Geçmiş gün modu düzeltmesi
+
+- Pano JS'i `include_done: false` gönderdiği için sunucunun "geçmiş gün
+  otomatik kapanmışları dahil et" kararı eziliyordu; 03.12.2026'da ekranda yine
+  3 takım / 3 durak görünüyordu. `load()` artık parametreyi yalnız *Kapanmışlar*
+  anahtarı açıkken gönderiyor; yoksa kararı sunucu veriyor (geçmiş gün: kapanmışlar
+  dahil, bugün: açık işler).
 
 ## [field_operation_geolocation: 19.0.1.12.0 · field_operation_geolocation_board: 19.0.1.6.0] — 2026-12-21 — #135
 
