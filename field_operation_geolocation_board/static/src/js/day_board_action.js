@@ -67,6 +67,8 @@ export class DayBoardAction extends Component {
             unsavedOnly: false,
             missingOnly: false,
             showEmpty: false,
+            showDone: false,
+            includeDone: false,
             unassigned: 0,
             map: { tile_url: "", attribution: "" },
             generatedAt: false,
@@ -101,6 +103,7 @@ export class DayBoardAction extends Component {
         try {
             const result = await rpc("/field_operation_geolocation_board/day_board", {
                 date,
+                include_done: this.state.showDone,
             });
             // A slower answer of an older day must never overwrite the newer one.
             if (token !== this._loadToken || date !== this.state.date) {
@@ -137,6 +140,7 @@ export class DayBoardAction extends Component {
                 this.state.selected = [...this.state.selected, this.state.soloId];
             }
             this.state.teams = result.teams;
+            this.state.includeDone = Boolean(result.include_done);
             this.state.unassigned = result.unassigned;
             this.state.map = result.map;
             this.state.generatedAt = result.generated_at;
@@ -169,6 +173,10 @@ export class DayBoardAction extends Component {
     // ------------------------------------------------------------------
     get todayIso() {
         return luxon.DateTime.local().toISODate();
+    }
+
+    get isPastDay() {
+        return this.state.date < this.todayIso;
     }
 
     get tomorrowIso() {
@@ -243,9 +251,11 @@ export class DayBoardAction extends Component {
             missing: 0,
             unsaved: 0,
             online: 0,
+            done: 0,
         };
         for (const team of this.selectedTeams) {
             totals.stops += team.stops_total;
+            totals.done += team.done_total || 0;
             totals.km += team.total_km;
             totals.missing += team.stops_missing;
             totals.unsaved += team.stops_total && !team.route_saved ? 1 : 0;
@@ -263,6 +273,7 @@ export class DayBoardAction extends Component {
         return [
             { key: "teams", label: _t("team"), value: totals.teams },
             { key: "stops", label: _t("stops"), value: totals.stops },
+            { key: "done", label: _t("done"), value: totals.done },
             { key: "km", label: _t("km"), value: totals.km.toFixed(0) },
             {
                 key: "missing",
@@ -337,6 +348,11 @@ export class DayBoardAction extends Component {
         }
     }
 
+    toggleShowDone() {
+        this.state.showDone = !this.state.showDone;
+        this.load();
+    }
+
     toggleFilter(key) {
         this.state[key] = !this.state[key];
         if (key === "showEmpty" && !this.state.showEmpty) {
@@ -403,6 +419,7 @@ export class DayBoardAction extends Component {
             unsavedOnly: _t("Route not saved"),
             missingOnly: _t("Missing coordinates"),
             showEmpty: _t("Empty teams"),
+            showDone: _t("Completed"),
             searchPlaceholder: _t("Search team…"),
             unsaved: _t("route not saved"),
             missingShort: _t("missing"),

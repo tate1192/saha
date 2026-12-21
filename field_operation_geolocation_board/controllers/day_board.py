@@ -17,10 +17,14 @@ class FieldOperationBoardController(http.Controller):
         methods=["POST"],
         csrf=False,
     )
-    def day_board(self, date=None, team_ids=None):
-        """The whole day: teams, ordered stops, geometry and live positions."""
+    def day_board(self, date=None, team_ids=None, include_done=None):
+        """The whole day: teams, ordered stops, geometry and live positions.
+
+        ``include_done`` is optional: without it a past day returns the
+        completed jobs too (history review) and today stays a plan of open work.
+        """
         return request.env["field.operation.team"]._day_board_data(
-            date, team_ids=team_ids
+            date, team_ids=team_ids, include_done=include_done
         )
 
     @http.route(

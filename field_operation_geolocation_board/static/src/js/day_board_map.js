@@ -274,7 +274,9 @@ export class DayBoardMap extends Component {
         return L.divIcon({
             className: "o_board_marker",
             html:
-                `<div class="o_board_stop_pin" style="--board-color:${team.color}">` +
+                `<div class="o_board_stop_pin${
+                    stop.done ? " o_board_stop_done" : ""
+                }" style="--board-color:${team.color}">` +
                 `<span>${stop.seq}</span></div>`,
             iconSize: [26, 26],
             iconAnchor: [13, 13],
@@ -324,6 +326,14 @@ export class DayBoardMap extends Component {
             .join(" · ");
         if (meta) {
             parts.push(`<div class="o_board_popup_meta">${meta}</div>`);
+        }
+        if (stop.done) {
+            const doneLabel = stop.end_time
+                ? `${_t("done")} · ${stop.end_time}`
+                : _t("done");
+            parts.push(
+                `<div class="o_board_popup_done">✓ ${escapeHtml(doneLabel)}</div>`
+            );
         }
         if (stop.address) {
             parts.push(

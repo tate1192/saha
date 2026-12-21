@@ -8,6 +8,8 @@ the daily plan wizard, which shares the same day/order helper
 disagree about the day or the order of a team's stops.
 """
 
+import inspect
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
@@ -201,6 +203,9 @@ class FieldOperationTeam(models.Model):
         local_start = False
         if operation.start_date:
             local_start = fields.Datetime.context_timestamp(self, operation.start_date)
+        local_end = False
+        if operation.end_date:
+            local_end = fields.Datetime.context_timestamp(self, operation.end_date)
         point = geo_helpers.record_point(operation)
         return {
             "operation_id": operation.id,
@@ -224,6 +229,8 @@ class FieldOperationTeam(models.Model):
                 else False
             ),
             "status": operation.status,
+            "done": operation.status == "done",
+            "end_time": local_end.strftime("%H:%M") if local_end else "",
             "located": bool(point),
             "lat": point[0] if point else False,
             "lon": point[1] if point else False,
@@ -234,28 +241,37 @@ class FieldOperationTeam(models.Model):
     # Day operations (compatible with older geolocation versions)
     # ------------------------------------------------------------------
     @api.model
-    def _board_day_operations(self, team, day):
+    def _board_day_operations(self, team, day, include_done=False):
         """The day's operations in route order, shared with the plan wizard.
 
         ``field_operation_geolocation`` >= 19.0.1.10.0 exposes
         ``_day_operations_for_team`` (the plan wizard and the board use the same
-        order). The board also installs on the older 19.0.1.6.x versions of that
-        module, where the same order is kept inside the plan wizard only: the
-        fallback below reproduces it instead of forcing a geolocation upgrade
-        just to open the board.
+        order); ``include_done`` (the past-day review) needs 19.0.1.12.0. The
+        board also installs on the older 19.0.1.6.x versions of that module,
+        where the same order is kept inside the plan wizard only: the fallback
+        below reproduces it instead of forcing a geolocation upgrade just to
+        open the board.
         """
         Operation = self.env["field.operation"]
         shared = getattr(Operation, "_day_operations_for_team", None)
         if shared is not None:
-            return shared(team, day)
-        return self._board_legacy_day_operations(team, day)
+            params = inspect.signature(shared).parameters
+            if not include_done or "include_done" in params:
+                return shared(team, day, include_done=include_done)
+        return self._board_legacy_day_operations(team, day, include_done=include_done)
 
     @api.model
-    def _board_legacy_day_operations(self, team, day):
+    def _board_legacy_day_operations(self, team, day, include_done=False):
         """The route order used by ``field_operation_geolocation`` 19.0.1.6.x."""
         Operation = self.env["field.operation"]
+        status_domain = (
+            [("status", "!=", "cancel")]
+            if include_done
+            else [("status", "not in", ("done", "cancel"))]
+        )
         operations = Operation.search(
-            [("team_id", "=", team.id), ("status", "not in", ("done", "cancel"))]
+            [("team_id", "=", team.id)]
+            + status_domain
             + Operation._plan_day_domain(day),
             order="start_date asc, sequence asc, id asc",
         )
@@ -278,10 +294,12 @@ class FieldOperationTeam(models.Model):
             + [operation.id for operation in unsequenced]
         )
 
-    def _board_team_data(self, day, used_colors, reserved_colors=None):
+    def _board_team_data(
+        self, day, used_colors, reserved_colors=None, include_done=False
+    ):
         """Everything the board shows for one team on one day."""
         self.ensure_one()
-        operations = self._board_day_operations(self, day)
+        operations = self._board_day_operations(self, day, include_done=include_done)
         start = self._board_start_info()
         start_point = (start["lat"], start["lon"]) if start["has_start"] else None
         color_index, color = self._board_color(
@@ -320,6 +338,7 @@ class FieldOperationTeam(models.Model):
             "stops_total": len(stops),
             "stops_missing": sum(1 for stop in stops if not stop["located"]),
             "route_saved": any(operation.route_sequence for operation in operations),
+            "done_total": sum(1 for stop in stops if stop["done"]),
             # The board hides teams without a single job of the day by default,
             # so the dispatcher sees the working teams instead of the whole
             # company roster.
@@ -335,11 +354,15 @@ class FieldOperationTeam(models.Model):
         }
 
     @api.model
-    def _day_board_data(self, day=None, team_ids=None):
+    def _day_board_data(self, day=None, team_ids=None, include_done=None):
         """The whole day for the board: teams, stops, geometry and live state.
 
         :param day: a date (or ISO string); defaults to the user's today.
         :param team_ids: optional list of team ids to restrict the payload.
+        :param include_done: keep the completed jobs as well. ``None`` (the
+            default) means "yes for a past day": the dispatcher reviewing an
+            older day wants to see the routes that were actually completed,
+            while today and the future stay a plan of open work.
         """
         self._board_check_access()
         if day:
@@ -349,6 +372,9 @@ class FieldOperationTeam(models.Model):
                 raise UserError(_("Invalid day: %s") % day) from error
         else:
             day = fields.Date.context_today(self)
+        if include_done is None:
+            include_done = day < fields.Date.context_today(self)
+        include_done = bool(include_done)
 
         teams = self.search(self._board_team_domain(team_ids), order="sequence, id")
 
@@ -362,17 +388,29 @@ class FieldOperationTeam(models.Model):
         }
         reserved_colors = set(used_colors)
         payload_teams = [
-            team._board_team_data(day, used_colors, reserved_colors)
+            team._board_team_data(
+                day,
+                used_colors,
+                reserved_colors,
+                include_done=include_done,
+            )
             for team in teams
         ]
 
         Operation = self.env["field.operation"]
+        status_domain = (
+            [("status", "!=", "cancel")]
+            if include_done
+            else [("status", "not in", ("done", "cancel"))]
+        )
         unassigned = Operation.search_count(
-            [("team_id", "=", False), ("status", "not in", ("done", "cancel"))]
+            [("team_id", "=", False)]
+            + status_domain
             + Operation._plan_day_domain(day)
         )
         return {
             "date": fields.Date.to_string(day),
+            "include_done": include_done,
             "generated_at": fields.Datetime.to_string(fields.Datetime.now()),
             "teams": payload_teams,
             "unassigned": unassigned,

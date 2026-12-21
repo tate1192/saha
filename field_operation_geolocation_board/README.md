@@ -3,7 +3,7 @@
 > **"Günün Rotaları"** — ofis/dispeçer için tek ekranlık harita panosu: günün tüm
 > ekiplerinin rotaları, her takım kendi renginde, sağ panelde filtreler, canlı
 > konumlar. Odoo 19 · AGPL-3 · Softteknik Bilişim
-> Modül: `apps/saha/field_operation_geolocation_board` · `19.0.1.5.0`
+> Modül: `apps/saha/field_operation_geolocation_board` · `19.0.1.6.0`
 
 Bu modül `field_operation_geolocation`'ın üzerine **opsiyonel** bir köprü modüldür.
 Pano istenmeyen veritabanlarına kendiliğinden kurulmasın diye `auto_install=False`
@@ -28,6 +28,11 @@ kurulum sırasında otomatik gelir. Mevcut planlama sihirbazını değiştirmez;
   mod (boş takımda haritayı boşaltmaz). O gün
   işi olmayan (ve canlı konumu olmayan) takımlar varsayılan olarak listelenmez ve
   seçime katılmaz; *Boş takımlar* anahtarı hepsini geri getirir.
+- **Geçmiş gün:** bugünden küçük bir tarihte kapanmış (`done`) işler de durak
+  olarak gelir (iptaller hariç): numaralı rota çizilir, kapanan durak soluk ve
+  tıklayınca "tamamlandı · bitiş saati" görünür; KPI'da `tamamlandı` sayısı ve
+  takım satırında `done/total` rozeti çıkar. Bugün/gelecek yine açık işlerin
+  planıdır; bugün için *Kapanmışlar* anahtarı kapanan işleri ekler. GPS gerekmez.
 - **Üst çubuk:** tarih gezinme (‹ Bugün ›, Yarın, tarih seçici), canlı takip aç/kapa,
   seçili takımların KPI'ları (takım, durak, km, konumsuz), yenile.
 - **Alt çubuk:** seçili toplamlar, "kuş uçuşu" notu, son güncelleme saati.
@@ -75,7 +80,7 @@ kurulum sırasında otomatik gelir. Mevcut planlama sihirbazını değiştirmez;
   yarısıdır (23 renk); neon (`$o-colors-secondary` kuyruğu) ve neredeyse siyah
   tonlar havuzda yoktur. Haritada çizginin altında açık bir halo vardır, böylece
   koyu takım renkleri dark mode'un ters çevrilmiş tile'larında da görünür kalır.
-- Test: `tests/test_day_board.py` (26 test): sıra, kapalı döngü, konumsuz durak,
+- Test: `tests/test_day_board.py` (28 test): sıra, kapalı döngü, konumsuz durak,
   renk, canlı konum, plan sihirbazı ile aynı sıra, yetki ve geçersiz tarih.
 
 ## Kurulum / doğrulama

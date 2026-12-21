@@ -27,8 +27,8 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_forms_mobile` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Mobile |
 | `field_operation_forms_pest` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Pest |
 | `field_operation_gantt` | `19.0.1.2.0` | AGPL-3 | Field Operation Gantt |
-| `field_operation_geolocation` | `19.0.1.11.0` | AGPL-3 | Field Operation Geolocation |
-| `field_operation_geolocation_board` | `19.0.1.5.0` | AGPL-3 | Field Operation Route Board |
+| `field_operation_geolocation` | `19.0.1.12.0` | AGPL-3 | Field Operation Geolocation |
+| `field_operation_geolocation_board` | `19.0.1.6.0` | AGPL-3 | Field Operation Route Board |
 | `field_operation_grease_duct` | `19.0.1.2.0` | AGPL-3 | Field Operation Grease Duct |
 | `field_operation_holiday` | `19.0.1.1.0` | AGPL-3 | Field Operation Time Off |
 | `field_operation_invoice` | `19.0.1.0.1` | AGPL-3 | Field Operation Invoice |
@@ -48,6 +48,25 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_geolocation: 19.0.1.12.0 · field_operation_geolocation_board: 19.0.1.6.0] — 2026-12-21 — #135
+
+### Rota panosu: geçmiş gün kontrolü (kapanmış işlerle, GPS'siz)
+
+- **`_day_operations_for_team(..., include_done=False)`:** geçmiş gün incelemesi
+  için kapanmış (`done`) işleri de döndürür; iptal (`cancel`) hiçbir modda gün
+  planına girmez. Plan sihirbazı varsayılanı değişmedi (açık işler).
+- **Pano `_day_board_data(..., include_done=None)`:** `None` → geçmiş günlerde
+  `True`, bugün/gelecekte `False`. Payload `include_done` alanını ve durak başına
+  `done` + `end_time` (yerel bitiş saati) alanlarını taşır; takımda `done_total`.
+  Controller `include_done` parametresini geçirir.
+- **JS/OWL:** geçmiş günde kapanan duraklar soluk işaretçiyle çizilir, popup'ta
+  "✓ tamamlandı · SS:AA" görünür; KPI'ya `tamamlandı` sayacı, takım satırına
+  `done/total` rozeti eklendi. Bugün için *Kapanmışlar* anahtarı (geçmiş günde
+  otomatik, anahtar gizli). Boş/renk/dark mode davranışları korunuyor.
+- **i18n:** `Completed` / `done` çevirileri (pot + tr.po).
+- **Testler:** geolocation `include_done` testi; panoda geçmiş gün otomatik
+  kapanmışları alır, bugün ancak istenince alır (done + end_time + done_total).
 
 ## [field_operation_geolocation_board: 19.0.1.5.0] — 2026-12-21 — #134
 
