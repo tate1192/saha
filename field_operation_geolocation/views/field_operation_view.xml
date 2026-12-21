@@ -65,13 +65,13 @@
             <filter name="today" position="after">
                 <filter
                         name="plan_today"
-                        string="Today (running)"
-                        domain="['&amp;', ('start_date', '&lt;', context_today() + relativedelta(days=1)), '|', ('start_date', '&gt;=', context_today()), ('end_date', '&gt;=', context_today())]"
+                        string="Today"
+                        domain="['&amp;', ('start_date', '&lt;', context_today() + relativedelta(days=1)), ('start_date', '&gt;=', context_today())]"
                 />
                 <filter
                         name="plan_tomorrow"
-                        string="Tomorrow (running)"
-                        domain="['&amp;', ('start_date', '&lt;', context_today() + relativedelta(days=2)), '|', ('start_date', '&gt;=', context_today() + relativedelta(days=1)), ('end_date', '&gt;=', context_today() + relativedelta(days=1))]"
+                        string="Tomorrow"
+                        domain="['&amp;', ('start_date', '&lt;', context_today() + relativedelta(days=2)), ('start_date', '&gt;=', context_today() + relativedelta(days=1))]"
                 />
             </filter>
             <filter name="my_tasks" position="after">
