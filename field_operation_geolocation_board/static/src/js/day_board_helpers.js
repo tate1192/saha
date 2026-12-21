@@ -25,6 +25,42 @@ export function formatKm(value) {
     return `${number.toFixed(1)} km`;
 }
 
+/**
+ * A locale-proof search key: "İlknur" and "ilknur" (or "ICLAL" and "İclal")
+ * must find each other. ``toLocaleLowerCase`` alone turns "İ" into "i" plus a
+ * combining dot, so a dispatcher typing plain Turkish never matched the names.
+ */
+export function searchKey(value) {
+    return String(value || "")
+        .replace(/İ/g, "i")
+        .replace(/I/g, "i")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/ı/g, "i");
+}
+
+/** A team has work when it has a stop of the day or a live position. */
+export function teamHasWork(team) {
+    return Boolean(team && (team.has_work || team.live));
+}
+
+/** Whether the map has anything to frame for this team (route or live dot). */
+export function teamCanFrame(team, showLive) {
+    if (!team) {
+        return false;
+    }
+    if (team.geometry && team.geometry.length) {
+        return true;
+    }
+    return Boolean(
+        showLive &&
+            team.live &&
+            team.live.lat !== false &&
+            team.live.lon !== false
+    );
+}
+
 /** A short "2 min ago" label for the last known GPS position. */
 export function relativeTime(minutes) {
     if (minutes === false || minutes === undefined || minutes === null) {

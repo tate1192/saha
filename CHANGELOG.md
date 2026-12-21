@@ -28,7 +28,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_forms_pest` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Pest |
 | `field_operation_gantt` | `19.0.1.2.0` | AGPL-3 | Field Operation Gantt |
 | `field_operation_geolocation` | `19.0.1.10.0` | AGPL-3 | Field Operation Geolocation |
-| `field_operation_geolocation_board` | `19.0.1.3.0` | AGPL-3 | Field Operation Route Board |
+| `field_operation_geolocation_board` | `19.0.1.4.0` | AGPL-3 | Field Operation Route Board |
 | `field_operation_grease_duct` | `19.0.1.2.0` | AGPL-3 | Field Operation Grease Duct |
 | `field_operation_holiday` | `19.0.1.1.0` | AGPL-3 | Field Operation Time Off |
 | `field_operation_invoice` | `19.0.1.0.1` | AGPL-3 | Field Operation Invoice |
@@ -48,6 +48,33 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_geolocation_board: 19.0.1.4.0] — 2026-12-21 — #132
+
+### Rota panosu: boş takımlar gizli, göz ikonu geri bildirim veriyor, arama Türkçe
+
+- **Boş takımlar varsayılan olarak gizli:** pano o gün işi olmayan (ve canlı konumu
+  olmayan) takımları listelemiyor, seçime de katmıyor; kenar çubuğundaki *Boş
+  takımlar* anahtarı hepsini geri getiriyor. `field.operation.team` payload'ına
+  `has_work` alanı eklendi. Kalabalık şirket kadrosu panoyu doldurmuyor.
+- **Göz ikonu:** durağı/başlangıcı olmayan (geometrisi boş) takımda tıklama artık
+  sessiz kalmıyor, "Bu takımın bugün durağı ya da başlangıç noktası yok." uyarısı
+  veriyor.
+- **Türkçe arama:** `day_board_helpers.searchKey` ile İ/I/ı, ş, ğ, ü, ö, ç
+  katlanıyor; "ilknur" yazınca "İlknur" bulunuyor. Takım sayacı filtrelenmiş
+  listeyi gösteriyor.
+- **Renk havuzu taşınca:** otomatik renk paleti bitince düşülen yedek renk artık
+  açıkça seçilmiş bir takım rengini (`team.color`) çalamıyor; yalnız otomatik
+  renkler tekrar kullanılıyor. Kalabalık veritabanlarında
+  `test_auto_colours_do_not_take_an_explicit_teams_colour` kırmızıya dönüyordu.
+- **Solo ve seçim tutarlılığı:** boş takımda solo/göz artık haritayı boşaltmıyor,
+  seçim ve solo durumunu değiştirmeden uyarı veriyor; *Tümünü seç* yalnız görünür
+  (filtrelenmiş) listeyi seçiyor; *Boş takımlar* kapatılınca gizlenen takımlar
+  seçimden ve toplamlardan düşüyor, `load()` budaması `showEmpty` ile tutarlı. Takım
+  formundan boş bir takım açılırsa boş takımlar kendiliğinden görünür oluyor.
+- **Test:** `has_work` için model testi (board 25 test) ve
+  `static/tests/day_board_helpers.test.js` (Hoot: `searchKey`, `teamHasWork`,
+  `teamCanFrame`).
 
 ## [field_operation_geolocation: 19.0.1.10.0 · field_operation_geolocation_board: 19.0.1.3.0] — 2026-12-21
 

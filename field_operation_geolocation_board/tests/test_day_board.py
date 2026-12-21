@@ -288,6 +288,19 @@ class TestDayBoard(TransactionCase):
         self.assertEqual(team["stops_total"], 0)
         self.assertFalse(team["start_fallback"], "the start point is still located")
 
+    def test_has_work_flag_marks_the_teams_of_the_day(self):
+        self.assertTrue(
+            self._team_payload()["has_work"], "a team with stops works today"
+        )
+        future = self.day + timedelta(days=30)
+        payload = self.env["field.operation.team"]._day_board_data(
+            future, team_ids=[self.team.id]
+        )
+        self.assertFalse(
+            payload["teams"][0]["has_work"],
+            "an empty day must be flagged so the board can hide the team",
+        )
+
     def test_start_fallback_is_reported_when_no_start_point_is_located(self):
         self.company_partner.write({"partner_latitude": 0.0, "partner_longitude": 0.0})
         team = self._team_payload()

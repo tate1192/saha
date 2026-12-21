@@ -13,7 +13,13 @@ import {
     useState,
 } from "@odoo/owl";
 
-import { formatKm, relativeTime } from "./day_board_helpers";
+import {
+    formatKm,
+    relativeTime,
+    searchKey,
+    teamCanFrame,
+    teamHasWork,
+} from "./day_board_helpers";
 import { DayBoardMap } from "./day_board_map";
 
 //: How often the live positions are refreshed while the tab is visible.
@@ -60,6 +66,7 @@ export class DayBoardAction extends Component {
             onlyOnline: false,
             unsavedOnly: false,
             missingOnly: false,
+            showEmpty: false,
             unassigned: 0,
             map: { tile_url: "", attribution: "" },
             generatedAt: false,
@@ -99,15 +106,31 @@ export class DayBoardAction extends Component {
             if (token !== this._loadToken || date !== this.state.date) {
                 return;
             }
-            const ids = result.teams.map((team) => team.id);
+            // Teams without a job of the day stay out of the selection (and
+            // the map) unless the dispatcher asks to see them.
+            const allIds = result.teams.map((team) => team.id);
+            const ids = result.teams
+                .filter((team) => teamHasWork(team))
+                .map((team) => team.id);
+            // A team opened from its form button (soloId) may be an idle one:
+            // reveal the empty teams instead of silently dropping it.
+            if (
+                this.state.soloId &&
+                !this.state.showEmpty &&
+                allIds.includes(this.state.soloId) &&
+                !ids.includes(this.state.soloId)
+            ) {
+                this.state.showEmpty = true;
+            }
+            const allowedIds = this.state.showEmpty ? allIds : ids;
             if (!this.state.selectionTouched) {
                 this.state.selected = ids;
             } else {
                 this.state.selected = this.state.selected.filter((id) =>
-                    ids.includes(id)
+                    allowedIds.includes(id)
                 );
             }
-            if (this.state.soloId && !ids.includes(this.state.soloId)) {
+            if (this.state.soloId && !allowedIds.includes(this.state.soloId)) {
                 this.state.soloId = false;
             }
             if (this.state.soloId && !this.state.selected.includes(this.state.soloId)) {
@@ -194,12 +217,22 @@ export class DayBoardAction extends Component {
     // Selection and filters
     // ------------------------------------------------------------------
     get selectedTeams() {
+        // Hidden (empty) teams never count in the totals, even if they were
+        // selected before the dispatcher switched the empty teams off.
         const selected = new Set(this.state.selected);
-        return this.state.teams.filter((team) => selected.has(team.id));
+        return this.boardTeams.filter((team) => selected.has(team.id));
+    }
+
+    get boardTeams() {
+        // The company roster is long and most of it has no job today: show the
+        // working teams, and let the dispatcher reveal the empty ones.
+        return this.state.showEmpty
+            ? this.state.teams
+            : this.state.teams.filter((team) => teamHasWork(team));
     }
 
     get filteredTeams() {
-        return this.state.teams.filter((team) => this._matchesFilters(team));
+        return this.boardTeams.filter((team) => this._matchesFilters(team));
     }
 
     get totals() {
@@ -265,8 +298,10 @@ export class DayBoardAction extends Component {
     }
 
     selectAll() {
+        // Select what the sidebar shows: the hidden empty teams must not sneak
+        // into the KPIs and the map.
         this.state.selectionTouched = true;
-        this.state.selected = this.state.teams.map((team) => team.id);
+        this.state.selected = this.filteredTeams.map((team) => team.id);
     }
 
     clearAll() {
@@ -278,6 +313,12 @@ export class DayBoardAction extends Component {
     toggleSolo(teamId) {
         if (this.state.soloId === teamId) {
             this.state.soloId = false;
+            return;
+        }
+        if (!this._canFrameTeam(teamId)) {
+            // Soloing a team without a route would hide every other route and
+            // leave an empty map behind.
+            this.notification.add(this.labels.noWork, { type: "warning" });
             return;
         }
         if (!this.isSelected(teamId)) {
@@ -298,12 +339,23 @@ export class DayBoardAction extends Component {
 
     toggleFilter(key) {
         this.state[key] = !this.state[key];
+        if (key === "showEmpty" && !this.state.showEmpty) {
+            // Hide the empty teams again: drop them from the selection so the
+            // totals and the map stay consistent with the sidebar.
+            const visible = new Set(this.boardTeams.map((team) => team.id));
+            this.state.selected = this.state.selected.filter((id) =>
+                visible.has(id)
+            );
+            if (this.state.soloId && !visible.has(this.state.soloId)) {
+                this.state.soloId = false;
+            }
+        }
     }
 
     _matchesFilters(team) {
-        const search = this.state.search.trim().toLocaleLowerCase();
+        const search = searchKey(this.state.search.trim());
         if (search) {
-            const haystack = `${team.name} ${team.region}`.toLocaleLowerCase();
+            const haystack = searchKey(`${team.name} ${team.region}`);
             if (!haystack.includes(search)) {
                 return false;
             }
@@ -350,6 +402,7 @@ export class DayBoardAction extends Component {
             onlyOnline: _t("Online only"),
             unsavedOnly: _t("Route not saved"),
             missingOnly: _t("Missing coordinates"),
+            showEmpty: _t("Empty teams"),
             searchPlaceholder: _t("Search team…"),
             unsaved: _t("route not saved"),
             missingShort: _t("missing"),
@@ -369,6 +422,7 @@ export class DayBoardAction extends Component {
             previousDay: _t("Previous day"),
             nextDay: _t("Next day"),
             noStart: _t("no start point"),
+            noWork: _t("This team has no stops or start point for this day."),
         };
     }
 
@@ -393,10 +447,20 @@ export class DayBoardAction extends Component {
         }
     }
 
+    _canFrameTeam(teamId) {
+        const team = this.state.teams.find((item) => item.id === teamId);
+        return teamCanFrame(team, this.state.showLive);
+    }
+
     fitTeam(teamId) {
         // The eye on a team that is currently filtered out must still work: it
         // selects the team (so the route is drawn) and centres the camera. A
-        // solo mode for another team would hide it, so leave solo first.
+        // solo mode for another team would hide it, so leave solo first. A team
+        // with nothing to draw leaves the selection and the camera untouched.
+        if (!this._canFrameTeam(teamId)) {
+            this.notification.add(this.labels.noWork, { type: "warning" });
+            return;
+        }
         if (!this.isSelected(teamId)) {
             this.state.selectionTouched = true;
             this.state.selected = [...this.state.selected, teamId];

@@ -3,7 +3,7 @@
 > **"Günün Rotaları"** — ofis/dispeçer için tek ekranlık harita panosu: günün tüm
 > ekiplerinin rotaları, her takım kendi renginde, sağ panelde filtreler, canlı
 > konumlar. Odoo 19 · AGPL-3 · Softteknik Bilişim
-> Modül: `apps/saha/field_operation_geolocation_board` · `19.0.1.3.0`
+> Modül: `apps/saha/field_operation_geolocation_board` · `19.0.1.4.0`
 
 Bu modül `field_operation_geolocation`'ın üzerine **opsiyonel** bir köprü modüldür.
 Pano istenmeyen veritabanlarına kendiliğinden kurulmasın diye `auto_install=False`
@@ -22,8 +22,12 @@ kurulum sırasında otomatik gelir. Mevcut planlama sihirbazını değiştirmez;
   telefon ve **İşi Aç** / **Yol Tarifi** butonları. GPS tamamen manueldir; konum
   yalnızca saha çalışanı takibi başlattığında ve son ping tazeyken gösterilir.
 - **Sağ panel:** takım listesi (renk, durak/konumsuz sayısı, km, son görülme),
-  arama, **Sadece canlı / Rota kaydedilmemiş / Konumsuz** filtreleri, göz (haritada
-  göster) ve kalem (planı aç) aksiyonları, tümünü seç/temizle, solo mod.
+  arama (Türkçe İ/I/ı, ş, ğ, ü, ö, ç duyarsız), **Sadece canlı / Rota kaydedilmemiş /
+  Konumsuz / Boş takımlar** filtreleri, göz (haritada göster; konumu olmayan takımda
+  uyarı verir), kalem (planı aç), tümünü seç (görünür listeyi seçer)/temizle ve solo
+  mod (boş takımda haritayı boşaltmaz). O gün
+  işi olmayan (ve canlı konumu olmayan) takımlar varsayılan olarak listelenmez ve
+  seçime katılmaz; *Boş takımlar* anahtarı hepsini geri getirir.
 - **Üst çubuk:** tarih gezinme (‹ Bugün ›, Yarın, tarih seçici), canlı takip aç/kapa,
   seçili takımların KPI'ları (takım, durak, km, konumsuz), yenile.
 - **Alt çubuk:** seçili toplamlar, "kuş uçuşu" notu, son güncelleme saati.
@@ -68,7 +72,7 @@ kurulum sırasında otomatik gelir. Mevcut planlama sihirbazını değiştirmez;
 - Renkler Odoo kanban paletidir (`team.color`, 0–11); `color=0` olan takıma boş
   renklerden otomatik atanır; açık renk seçilmiş takımların rengi otomatiklere
   kaptırılmaz.
-- Test: `tests/test_day_board.py` (24 test): sıra, kapalı döngü, konumsuz durak,
+- Test: `tests/test_day_board.py` (25 test): sıra, kapalı döngü, konumsuz durak,
   renk, canlı konum, plan sihirbazı ile aynı sıra, yetki ve geçersiz tarih.
 
 ## Kurulum / doğrulama
