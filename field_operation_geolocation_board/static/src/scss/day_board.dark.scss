@@ -313,6 +313,31 @@
     color: #86efac;
 }
 
+.o_board_stack_main b {
+    color: #e9ecef;
+}
+
+.o_board_stack_main span {
+    color: #adb5bd;
+}
+
+.o_board_team_stops {
+    background: #232323;
+    border-bottom-color: #3a3a3a;
+}
+
+.o_board_team_stop_label {
+    color: #d7dce2;
+}
+
+.o_board_team_stop_meta {
+    color: #9ca3af;
+}
+
+.o_board_team_stop_done .o_board_team_stop_label {
+    color: #9ca3af;
+}
+
 .o_board_popup_address {
     color: #adb5bd;
 }

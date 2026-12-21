@@ -1,6 +1,7 @@
 import { expect, test } from "@odoo/hoot";
 
 import {
+    groupStopsByCoordinate,
     searchKey,
     teamCanFrame,
     teamHasWork,
@@ -21,6 +22,24 @@ test("teamHasWork accepts a stop of the day or a live team", () => {
     expect(teamHasWork({ has_work: false, live: { lat: 1, lon: 2 } })).toBe(true);
     expect(teamHasWork({ has_work: false, live: false })).toBe(false);
     expect(teamHasWork(undefined)).toBe(false);
+});
+
+test("groupStopsByCoordinate stacks the jobs of one address", () => {
+    const stops = [
+        { seq: 1, located: true, lat: 40.98, lon: 29.03 },
+        { seq: 2, located: true, lat: 40.98, lon: 29.12 },
+        { seq: 3, located: true, lat: 40.98, lon: 29.12 },
+        { seq: 4, located: false, lat: false, lon: false },
+        { seq: 5, located: true, lat: 40.98, lon: 29.12 },
+        { seq: 6, located: true, lat: 40.97, lon: 29.1 },
+    ];
+    const groups = groupStopsByCoordinate(stops);
+    expect(groups.map((group) => group.map((stop) => stop.seq))).toEqual([
+        [1],
+        [2, 3, 5],
+        [6],
+    ]);
+    expect(groupStopsByCoordinate([])).toEqual([]);
 });
 
 test("teamCanFrame needs a route or a visible live dot", () => {

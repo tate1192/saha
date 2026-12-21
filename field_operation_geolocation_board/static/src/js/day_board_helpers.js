@@ -61,6 +61,26 @@ export function teamCanFrame(team, showLive) {
     );
 }
 
+/**
+ * Group the located stops that share one coordinate (same address, several
+ * jobs). The order of the first appearance is kept; unlocated stops are left
+ * out because there is nothing to pin.
+ */
+export function groupStopsByCoordinate(stops) {
+    const groups = new Map();
+    for (const stop of stops) {
+        if (!stop.located) {
+            continue;
+        }
+        const key = `${Number(stop.lat).toFixed(5)},${Number(stop.lon).toFixed(5)}`;
+        if (!groups.has(key)) {
+            groups.set(key, []);
+        }
+        groups.get(key).push(stop);
+    }
+    return [...groups.values()];
+}
+
 /** A short "2 min ago" label for the last known GPS position. */
 export function relativeTime(minutes) {
     if (minutes === false || minutes === undefined || minutes === null) {

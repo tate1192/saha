@@ -3,7 +3,7 @@
 import { _t } from "@web/core/l10n/translation";
 import { Component, onMounted, onWillUnmount, useEffect, useRef } from "@odoo/owl";
 
-import { escapeHtml, relativeTime } from "./day_board_helpers";
+import { escapeHtml, groupStopsByCoordinate, relativeTime } from "./day_board_helpers";
 
 /**
  * The Leaflet map of the dispatcher board.
@@ -196,10 +196,8 @@ export class DayBoardMap extends Component {
             for (const team of this.visibleTeams) {
                 this._drawPolyline(team);
                 this._drawStart(team);
-                for (const stop of team.stops) {
-                    if (stop.located) {
-                        this._drawStop(team, stop);
-                    }
+                for (const stops of this._stopGroups(team)) {
+                    this._drawStopGroup(team, stops);
                 }
             }
         }
@@ -248,15 +246,26 @@ export class DayBoardMap extends Component {
         marker.bindTooltip(escapeHtml(label), { direction: "top" });
     }
 
-    _drawStop(team, stop) {
+    _stopGroups(team) {
+        // Several jobs of the same team can share one address: one marker per
+        // coordinate, the jobs listed in its popup, instead of pins covering
+        // each other.
+        return groupStopsByCoordinate(team.stops);
+    }
+
+    _drawStopGroup(team, stops) {
+        const stop = stops[0];
         const marker = L.marker([stop.lat, stop.lon], {
-            icon: this._stopIcon(team, stop),
+            icon: this._stopIcon(team, stops),
             zIndexOffset: 1000,
         }).addTo(this.staticLayer);
-        marker.bindPopup(() => this._stopPopup(team, stop), {
-            maxWidth: 320,
-            className: "o_board_popup_wrap",
-        });
+        marker.bindPopup(
+            () =>
+                stops.length > 1
+                    ? this._stopStackPopup(team, stops)
+                    : this._stopPopup(team, stop),
+            { maxWidth: 320, className: "o_board_popup_wrap" }
+        );
     }
 
     _drawLive(team) {
@@ -270,14 +279,20 @@ export class DayBoardMap extends Component {
     // ------------------------------------------------------------------
     // Icons and popups (HTML strings for Leaflet)
     // ------------------------------------------------------------------
-    _stopIcon(team, stop) {
+    _stopIcon(team, stops) {
+        const stop = stops[0];
+        const allDone = stops.every((item) => item.done);
+        const count =
+            stops.length > 1
+                ? `<i class="o_board_stack_count">${stops.length}</i>`
+                : "";
         return L.divIcon({
             className: "o_board_marker",
             html:
                 `<div class="o_board_stop_pin${
-                    stop.done ? " o_board_stop_done" : ""
+                    allDone ? " o_board_stop_done" : ""
                 }" style="--board-color:${team.color}">` +
-                `<span>${stop.seq}</span></div>`,
+                `<span>${stop.seq}</span>${count}</div>`,
             iconSize: [26, 26],
             iconAnchor: [13, 13],
             popupAnchor: [0, -15],
@@ -356,6 +371,47 @@ export class DayBoardMap extends Component {
                 `</div>`,
             `</div>`
         );
+        return parts.join("");
+    }
+
+    _stopStackPopup(team, stops) {
+        const first = stops[0];
+        const parts = [
+            `<div class="o_board_popup o_board_popup_stack">`,
+            `<div class="o_board_popup_title">${escapeHtml(
+                `${stops.length} ${_t("stops")} · ${first.customer || first.label}`
+            )}</div>`,
+        ];
+        if (first.address) {
+            parts.push(
+                `<div class="o_board_popup_address">${escapeHtml(
+                    first.address
+                )}</div>`
+            );
+        }
+        parts.push(`<div class="o_board_stack_list">`);
+        for (const stop of stops) {
+            const doneLabel = stop.end_time
+                ? `${_t("done")} · ${stop.end_time}`
+                : _t("done");
+            const meta = [stop.time, stop.done ? doneLabel : ""]
+                .filter(Boolean)
+                .map((value) => escapeHtml(value))
+                .join(" · ");
+            parts.push(
+                `<div class="o_board_stack_row">` +
+                    `<span class="o_board_stack_seq" style="background:${team.color}">${stop.seq}</span>` +
+                    `<span class="o_board_stack_main">` +
+                    `<b>${escapeHtml(stop.label)}</b>` +
+                    `<span>${meta}</span>` +
+                    `</span>` +
+                    `<button type="button" class="btn btn-sm btn-primary" data-board-action="open" data-operation-id="${stop.operation_id}">${_t(
+                        "Open Job"
+                    )}</button>` +
+                    `</div>`
+            );
+        }
+        parts.push(`</div></div>`);
         return parts.join("");
     }
 

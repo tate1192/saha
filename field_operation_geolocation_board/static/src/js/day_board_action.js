@@ -69,6 +69,7 @@ export class DayBoardAction extends Component {
             showEmpty: false,
             showDone: false,
             includeDone: false,
+            expandedTeamId: false,
             unassigned: 0,
             map: { tile_url: "", attribution: "" },
             generatedAt: false,
@@ -352,6 +353,11 @@ export class DayBoardAction extends Component {
         }
     }
 
+    toggleStops(teamId) {
+        this.state.expandedTeamId =
+            this.state.expandedTeamId === teamId ? false : teamId;
+    }
+
     toggleShowDone() {
         this.state.showDone = !this.state.showDone;
         this.load();
@@ -444,6 +450,7 @@ export class DayBoardAction extends Component {
             nextDay: _t("Next day"),
             noStart: _t("no start point"),
             noWork: _t("This team has no stops or start point for this day."),
+            done: _t("done"),
         };
     }
 
