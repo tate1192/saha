@@ -24,7 +24,8 @@ kurulum sırasında otomatik gelir. Mevcut planlama sihirbazını değiştirmez;
 - **Sağ panel:** takım listesi (renk, durak/konumsuz sayısı, km, son görülme),
   arama (Türkçe İ/I/ı, ş, ğ, ü, ö, ç duyarsız), **Sadece canlı / Rota kaydedilmemiş /
   Konumsuz / Boş takımlar** filtreleri, göz (haritada göster; konumu olmayan takımda
-  uyarı verir) ve kalem (planı aç) aksiyonları, tümünü seç/temizle, solo mod. O gün
+  uyarı verir), kalem (planı aç), tümünü seç (görünür listeyi seçer)/temizle ve solo
+  mod (boş takımda haritayı boşaltmaz). O gün
   işi olmayan (ve canlı konumu olmayan) takımlar varsayılan olarak listelenmez ve
   seçime katılmaz; *Boş takımlar* anahtarı hepsini geri getirir.
 - **Üst çubuk:** tarih gezinme (‹ Bugün ›, Yarın, tarih seçici), canlı takip aç/kapa,

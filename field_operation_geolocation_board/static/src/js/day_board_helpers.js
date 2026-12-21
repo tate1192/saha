@@ -40,6 +40,27 @@ export function searchKey(value) {
         .replace(/ı/g, "i");
 }
 
+/** A team has work when it has a stop of the day or a live position. */
+export function teamHasWork(team) {
+    return Boolean(team && (team.has_work || team.live));
+}
+
+/** Whether the map has anything to frame for this team (route or live dot). */
+export function teamCanFrame(team, showLive) {
+    if (!team) {
+        return false;
+    }
+    if (team.geometry && team.geometry.length) {
+        return true;
+    }
+    return Boolean(
+        showLive &&
+            team.live &&
+            team.live.lat !== false &&
+            team.live.lon !== false
+    );
+}
+
 /** A short "2 min ago" label for the last known GPS position. */
 export function relativeTime(minutes) {
     if (minutes === false || minutes === undefined || minutes === null) {

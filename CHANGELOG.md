@@ -67,7 +67,14 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
   açıkça seçilmiş bir takım rengini (`team.color`) çalamıyor; yalnız otomatik
   renkler tekrar kullanılıyor. Kalabalık veritabanlarında
   `test_auto_colours_do_not_take_an_explicit_teams_colour` kırmızıya dönüyordu.
-- **Test:** `has_work` için yeni test (board 25 test).
+- **Solo ve seçim tutarlılığı:** boş takımda solo/göz artık haritayı boşaltmıyor,
+  seçim ve solo durumunu değiştirmeden uyarı veriyor; *Tümünü seç* yalnız görünür
+  (filtrelenmiş) listeyi seçiyor; *Boş takımlar* kapatılınca gizlenen takımlar
+  seçimden ve toplamlardan düşüyor, `load()` budaması `showEmpty` ile tutarlı. Takım
+  formundan boş bir takım açılırsa boş takımlar kendiliğinden görünür oluyor.
+- **Test:** `has_work` için model testi (board 25 test) ve
+  `static/tests/day_board_helpers.test.js` (Hoot: `searchKey`, `teamHasWork`,
+  `teamCanFrame`).
 
 ## [field_operation_geolocation: 19.0.1.10.0 · field_operation_geolocation_board: 19.0.1.3.0] — 2026-12-21
 
