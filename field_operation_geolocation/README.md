@@ -5,7 +5,7 @@
 > rota planlama ve rota/çoklu nokta harita bağlantıları. Servis formu
 > (`field.operation.forms`) kısayolları `field_operation_forms_ext` modülündedir;
 > bu modül artık `field_operation_forms`'a **bağımlı değildir**.
-> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.10.0`
+> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.11.0`
 > Modül: `apps/saha/field_operation_geolocation` · 40 dosya · 2 yeni model + 5 genişletme
 
 Bu doküman modül kodundan üretilmiştir (manifest + Python + XML + JS). Kodda kanıtı
@@ -235,11 +235,11 @@ compute alanıdır (plan compute'u başka modele yazmaz).
 
 ## 7. Arama Filtreleri
 
-- `field.operation` arama görünümüne eklenenler: **Today (running)** / **Tomorrow (running)**
-  (`start_date < gün_sonu` ve (`start_date >= gün_başı` veya `end_date >= gün_başı` veya
-  dün başlamış açık uçlu iş)): dün başlayıp kapatılmamış iş bugünde görünür, aylardır
-  kapatılmamış işler plana dolmaz; ve **No Coordinates** (`is_located = False`) — rotaya
-  giremeyecek işleri önceden gösterir.
+- `field.operation` arama görünümüne eklenenler: **Today** / **Tomorrow**
+  (`start_date >= gün_başı` ve `start_date < gün_sonu`): bir iş, plana **başlama tarihi**
+  olan günde girer; `end_date` boş olması "bitmedi, yarına da taşınacak" demek değildir.
+  Dün başlayıp kapatılmamış iş bugünün planında görünmez; ve **No Coordinates**
+  (`is_located = False`) — rotaya giremeyecek işleri önceden gösterir.
 - Bu gün filtreleri `search_default_plan_today` / `plan_tomorrow` context'iyle de açılabilir;
   takıma göre gruplama `search_default_group_team_id` ile verilir. Modül ayrı bir menü/aktarma
   tanımlamaz: sihirbaz iş formundan, *Saha Servisi* listesinin ⚙ Actions menüsünden veya takım
@@ -321,9 +321,9 @@ Dört dosya, toplam **53 test** (hepsi `@tagged('post_install','-at_install')`):
   Ortak kod (`geo_helpers`, `maps.website`) değişmedi.
 - **Plan bir sihirbaz, ayrı bir plan belgesi değil:** `field.operation.route.plan` geçici
   modeli günü gösterir; kalıcı olarak işlere yazılan tek şey `route_sequence` (ve istenirse
-  başlama saatleri). `_plan_day_domain` açık uçlu işi yalnız bir önceki günden itibaren plana
-  alır (canlı veride açık işlerin çoğunda `end_date` boş), `_shift_start_times` yalnız plan
-  gününde başlayan durakların saatlerini dağıtır, `leg_km` satırın kendi compute alanıdır.
+  başlama saatleri). `_plan_day_domain` günü başlama tarihine göre sınırlar (`start_date`
+  gün içinde; `end_date` boş olsa da iş dünün planında kalır), `_shift_start_times` yalnız
+  plan gününde başlayan durakların saatlerini dağıtır, `leg_km` satırın kendi compute alanıdır.
 - **Sürüm `19.0.1.3.0`:** bu turda `field.operation` üzerine iki alan (`route_sequence`,
   `is_located`) ve iki geçici tablo (`route.plan`, `.line`) eklendi. Migration gerekmez
   (`default=0` / stored compute, `TransientModel`).

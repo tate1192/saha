@@ -27,7 +27,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_forms_mobile` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Mobile |
 | `field_operation_forms_pest` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Pest |
 | `field_operation_gantt` | `19.0.1.2.0` | AGPL-3 | Field Operation Gantt |
-| `field_operation_geolocation` | `19.0.1.10.0` | AGPL-3 | Field Operation Geolocation |
+| `field_operation_geolocation` | `19.0.1.11.0` | AGPL-3 | Field Operation Geolocation |
 | `field_operation_geolocation_board` | `19.0.1.4.0` | AGPL-3 | Field Operation Route Board |
 | `field_operation_grease_duct` | `19.0.1.2.0` | AGPL-3 | Field Operation Grease Duct |
 | `field_operation_holiday` | `19.0.1.1.0` | AGPL-3 | Field Operation Time Off |
@@ -48,6 +48,22 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_geolocation: 19.0.1.11.0] — 2026-12-21 — #133
+
+### Gün planı yalnız başlama tarihine göre
+
+- **`_plan_day_domain` sadeleşti:** gün artık `start_date`'in günüyle sınırlı
+  (`start_date >= gün`, `start_date < gün+1`). Dün başlayıp `end_date` boş kalan
+  iş bugünün (ve yarının) planına taşınmıyor; `end_date` boşluğu "bitmedi" değil,
+  sadece kapatılmadı demek.
+- **Arama filtreleri:** `Today (running)` / `Tomorrow (running)` → `Today` /
+  `Tomorrow`, aynı başlama-tarihi kuralıyla.
+- **Etki:** plan sihirbazı, rota panosu ve "Takımsız işler" sayacı aynı domaini
+  kullandığı için hepsi düzelir. uzman_v19'da Berat Aslan 22 Aralık'ta 5 taşınan +
+  8 yeni = 13 durak gösteriyordu; artık 8 durak.
+- **Test:** `test_a_job_belongs_to_the_day_it_starts` (dün başlayan, `end_date`
+  boş ya da bugün kapanan işler bugünün planında yok).
 
 ## [field_operation_geolocation_board: 19.0.1.4.0] — 2026-12-21 — #132
 

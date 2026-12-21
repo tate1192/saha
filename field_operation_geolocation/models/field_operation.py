@@ -92,28 +92,19 @@ class FieldOperation(models.Model):
 
     @api.model
     def _plan_day_domain(self, day):
-        """Domain of the operations that overlap ``day`` (a date in user time).
+        """Domain of the operations that start on ``day`` (a date in user time).
 
-        A job that started yesterday and still runs today belongs to today's
-        plan, so the filter is an interval overlap and not ``start_date is
-        today``. A job without an end date counts as still running, but only
-        from the day after it started: most of the open jobs in this database
-        carry no end date, and pulling all of them into every day would bury
-        the day's real stops. Unscheduled operations have no ``start_date`` and
+        The day of a job is the day it starts: an empty ``end_date`` only means
+        the technician did not close the job, not that it still has to be done
+        again tomorrow. Yesterday's open jobs used to bleed into today's plan
+        (and tomorrow's, and so on), so the filter is now simply the start date
+        inside the local day. Unscheduled operations have no ``start_date`` and
         are therefore never part of a day.
         """
         day_end = day + timedelta(days=1)
-        previous_day = day - timedelta(days=1)
         return [
-            "&",
-            ("start_date", "<", day_end),
-            "|",
-            "|",
             ("start_date", ">=", day),
-            ("end_date", ">=", day),
-            "&",
-            ("end_date", "=", False),
-            ("start_date", ">=", previous_day),
+            ("start_date", "<", day_end),
         ]
 
     @api.model

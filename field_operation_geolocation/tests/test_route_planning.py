@@ -126,7 +126,7 @@ class TestDayPlan(TransactionCase):
         self.partner.write({"partner_latitude": 0.0, "partner_longitude": 0.0})
         self.assertFalse(self.operation.is_located)
 
-    def test_a_job_running_today_belongs_to_today(self):
+    def test_a_job_belongs_to_the_day_it_starts(self):
         today = fields.Date.context_today(self.env.user)
         started_yesterday = self.operation.copy(
             {
@@ -146,14 +146,6 @@ class TestDayPlan(TransactionCase):
                 "end_date": False,
             }
         )
-        open_ended_long_ago = self.operation.copy(
-            {
-                "start_date": fields.Datetime.to_datetime(
-                    datetime.combine(today - timedelta(days=30), time(9))
-                ),
-                "end_date": False,
-            }
-        )
         tomorrow = self.operation.copy(
             {
                 "start_date": fields.Datetime.to_datetime(
@@ -164,16 +156,15 @@ class TestDayPlan(TransactionCase):
         )
         today_operations = self.env["field.operation"].search(self._plan_domain(today))
         self.assertIn(self.operation, today_operations)
-        self.assertIn(started_yesterday, today_operations)
-        self.assertIn(
-            open_ended_yesterday,
+        self.assertNotIn(
+            started_yesterday,
             today_operations,
-            "a job started yesterday and never closed is still running today",
+            "an end date today does not pull yesterday's job into today's plan",
         )
         self.assertNotIn(
-            open_ended_long_ago,
+            open_ended_yesterday,
             today_operations,
-            "months-old open jobs must not flood every day's plan",
+            "an empty end date does not carry a job over to the next day",
         )
         self.assertNotIn(tomorrow, today_operations)
 
