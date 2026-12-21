@@ -13,7 +13,7 @@ import {
     useState,
 } from "@odoo/owl";
 
-import { formatKm, relativeTime } from "./day_board_helpers";
+import { formatKm, relativeTime, searchKey } from "./day_board_helpers";
 import { DayBoardMap } from "./day_board_map";
 
 //: How often the live positions are refreshed while the tab is visible.
@@ -60,6 +60,7 @@ export class DayBoardAction extends Component {
             onlyOnline: false,
             unsavedOnly: false,
             missingOnly: false,
+            showEmpty: false,
             unassigned: 0,
             map: { tile_url: "", attribution: "" },
             generatedAt: false,
@@ -99,7 +100,11 @@ export class DayBoardAction extends Component {
             if (token !== this._loadToken || date !== this.state.date) {
                 return;
             }
-            const ids = result.teams.map((team) => team.id);
+            // Teams without a job of the day stay out of the selection (and
+            // the map) unless the dispatcher asks to see them.
+            const ids = result.teams
+                .filter((team) => this._teamHasWork(team))
+                .map((team) => team.id);
             if (!this.state.selectionTouched) {
                 this.state.selected = ids;
             } else {
@@ -198,8 +203,20 @@ export class DayBoardAction extends Component {
         return this.state.teams.filter((team) => selected.has(team.id));
     }
 
+    _teamHasWork(team) {
+        return Boolean(team.has_work || team.live);
+    }
+
+    get boardTeams() {
+        // The company roster is long and most of it has no job today: show the
+        // working teams, and let the dispatcher reveal the empty ones.
+        return this.state.showEmpty
+            ? this.state.teams
+            : this.state.teams.filter((team) => this._teamHasWork(team));
+    }
+
     get filteredTeams() {
-        return this.state.teams.filter((team) => this._matchesFilters(team));
+        return this.boardTeams.filter((team) => this._matchesFilters(team));
     }
 
     get totals() {
@@ -301,9 +318,9 @@ export class DayBoardAction extends Component {
     }
 
     _matchesFilters(team) {
-        const search = this.state.search.trim().toLocaleLowerCase();
+        const search = searchKey(this.state.search.trim());
         if (search) {
-            const haystack = `${team.name} ${team.region}`.toLocaleLowerCase();
+            const haystack = searchKey(`${team.name} ${team.region}`);
             if (!haystack.includes(search)) {
                 return false;
             }
@@ -350,6 +367,7 @@ export class DayBoardAction extends Component {
             onlyOnline: _t("Online only"),
             unsavedOnly: _t("Route not saved"),
             missingOnly: _t("Missing coordinates"),
+            showEmpty: _t("Empty teams"),
             searchPlaceholder: _t("Search team…"),
             unsaved: _t("route not saved"),
             missingShort: _t("missing"),
@@ -369,6 +387,7 @@ export class DayBoardAction extends Component {
             previousDay: _t("Previous day"),
             nextDay: _t("Next day"),
             noStart: _t("no start point"),
+            noWork: _t("This team has no stops or start point for this day."),
         };
     }
 
@@ -403,6 +422,12 @@ export class DayBoardAction extends Component {
         }
         if (this.state.soloId && this.state.soloId !== teamId) {
             this.state.soloId = false;
+        }
+        const team = this.state.teams.find((item) => item.id === teamId);
+        if (!team || !team.geometry || !team.geometry.length) {
+            // Nothing to frame: say so instead of silently ignoring the click.
+            this.notification.add(this.labels.noWork, { type: "warning" });
+            return;
         }
         if (this.mapApi) {
             this.mapApi.fitTeam(teamId);

@@ -78,7 +78,7 @@
                     <div class="o_board_sidebar_header">
                         <div>
                             <b t-out="labels.teams"/>
-                            <span class="o_board_count" t-out="state.teams.length"/>
+                            <span class="o_board_count" t-out="filteredTeams.length"/>
                         </div>
                         <div class="o_board_links">
                             <button class="btn btn-link btn-sm p-0" t-on-click="selectAll" t-out="labels.selectAll"/>
@@ -98,6 +98,10 @@
                         <button class="o_board_filter" t-att-class="{'o_board_filter_active': state.missingOnly}" t-on-click="() => this.toggleFilter('missingOnly')">
                             <i class="fa fa-map-marker"/>
                             <span t-out="labels.missingOnly"/>
+                        </button>
+                        <button class="o_board_filter" t-att-class="{'o_board_filter_active': state.showEmpty}" t-on-click="() => this.toggleFilter('showEmpty')">
+                            <i class="fa fa-users"/>
+                            <span t-out="labels.showEmpty"/>
                         </button>
                     </div>
 

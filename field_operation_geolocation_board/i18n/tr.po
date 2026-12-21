@@ -65,6 +65,12 @@ msgid "Display Name"
 msgstr "Görünen Ad"
 
 #. module: field_operation_geolocation_board
+#. odoo-javascript
+#: code:addons/field_operation_geolocation_board/static/src/js/day_board_action.js:0
+msgid "Empty teams"
+msgstr "Boş takımlar"
+
+#. module: field_operation_geolocation_board
 #: model:ir.model,name:field_operation_geolocation_board.model_field_operation_team
 msgid "Field Operation Team"
 msgstr "Saha Operasyon Ekibi"
@@ -222,6 +228,15 @@ msgstr "Başlangıç"
 #: code:addons/field_operation_geolocation_board/static/src/js/day_board_action.js:0
 msgid "Teams"
 msgstr "Ekipler"
+
+#. module: field_operation_geolocation_board
+#. odoo-javascript
+#: code:addons/field_operation_geolocation_board/static/src/js/day_board_action.js:0
+#. module: field_operation_geolocation_board
+#. odoo-javascript
+#: code:addons/field_operation_geolocation_board/static/src/js/day_board_action.js:0
+msgid "This team has no stops or start point for this day."
+msgstr "Bu takımın bugün durağı ya da başlangıç noktası yok."
 
 #. module: field_operation_geolocation_board
 #. odoo-javascript

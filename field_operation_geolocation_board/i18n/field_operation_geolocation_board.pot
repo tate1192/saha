@@ -65,6 +65,12 @@ msgid "Display Name"
 msgstr ""
 
 #. module: field_operation_geolocation_board
+#. odoo-javascript
+#: code:addons/field_operation_geolocation_board/static/src/js/day_board_action.js:0
+msgid "Empty teams"
+msgstr ""
+
+#. module: field_operation_geolocation_board
 #: model:ir.model,name:field_operation_geolocation_board.model_field_operation_team
 msgid "Field Operation Team"
 msgstr ""
@@ -221,6 +227,15 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/field_operation_geolocation_board/static/src/js/day_board_action.js:0
 msgid "Teams"
+msgstr ""
+
+#. module: field_operation_geolocation_board
+#. odoo-javascript
+#: code:addons/field_operation_geolocation_board/static/src/js/day_board_action.js:0
+#. module: field_operation_geolocation_board
+#. odoo-javascript
+#: code:addons/field_operation_geolocation_board/static/src/js/day_board_action.js:0
+msgid "This team has no stops or start point for this day."
 msgstr ""
 
 #. module: field_operation_geolocation_board

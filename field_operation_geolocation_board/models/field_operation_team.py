@@ -142,14 +142,17 @@ class FieldOperationTeam(models.Model):
         return domain
 
     @api.model
-    def _board_color(self, team, used_colors):
+    def _board_color(self, team, used_colors, reserved_colors=None):
         """The ``(index, hex)`` colour of a team on the board.
 
         An explicit ``team.color`` wins (the same index the kanban uses, so the
         colour is consistent across Odoo). A team without a colour gets a stable
         colour out of :data:`BOARD_AUTO_COLORS`, keyed on its id and skipping the
-        colours already used on this screen.
+        colours already used on this screen. ``reserved_colors`` are the colours
+        the dispatcher picked explicitly: when the automatic palette runs out
+        those are never reused, only the automatic ones are.
         """
+        reserved = reserved_colors or set()
         palette_size = len(BOARD_COLORS)
         if 0 < team.color < palette_size:
             used_colors.add(BOARD_COLORS[team.color])
@@ -160,6 +163,11 @@ class FieldOperationTeam(models.Model):
             if color not in used_colors:
                 break
             index = (index + 1) % len(BOARD_AUTO_COLORS)
+        else:
+            candidates = [c for c in BOARD_AUTO_COLORS if c not in reserved]
+            color = (candidates or list(BOARD_AUTO_COLORS))[
+                team.id % len(candidates or BOARD_AUTO_COLORS)
+            ]
         used_colors.add(color)
         return 0, color
 
@@ -294,13 +302,15 @@ class FieldOperationTeam(models.Model):
             + [operation.id for operation in unsequenced]
         )
 
-    def _board_team_data(self, day, used_colors):
+    def _board_team_data(self, day, used_colors, reserved_colors=None):
         """Everything the board shows for one team on one day."""
         self.ensure_one()
         operations = self._board_day_operations(self, day)
         start = self._board_start_info()
         start_point = (start["lat"], start["lon"]) if start["has_start"] else None
-        color_index, color = self._board_color(self, used_colors)
+        color_index, color = self._board_color(
+            self, used_colors, reserved_colors=reserved_colors
+        )
 
         stops = []
         geometry = [start_point] if start_point else []
@@ -334,6 +344,10 @@ class FieldOperationTeam(models.Model):
             "stops_total": len(stops),
             "stops_missing": sum(1 for stop in stops if not stop["located"]),
             "route_saved": any(operation.route_sequence for operation in operations),
+            # The board hides teams without a single job of the day by default,
+            # so the dispatcher sees the working teams instead of the whole
+            # company roster.
+            "has_work": bool(stops),
             "gps_tracking_active": self.gps_tracking_active and self.is_online,
             "start": start,
             # A day without a usable start point still draws a route, but the
@@ -370,7 +384,11 @@ class FieldOperationTeam(models.Model):
             for team in teams
             if 0 < team.color < len(BOARD_COLORS)
         }
-        payload_teams = [team._board_team_data(day, used_colors) for team in teams]
+        reserved_colors = set(used_colors)
+        payload_teams = [
+            team._board_team_data(day, used_colors, reserved_colors)
+            for team in teams
+        ]
 
         Operation = self.env["field.operation"]
         unassigned = Operation.search_count(
