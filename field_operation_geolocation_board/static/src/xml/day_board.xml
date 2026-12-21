@@ -103,6 +103,10 @@
                             <i class="fa fa-users"/>
                             <span t-out="labels.showEmpty"/>
                         </button>
+                        <button t-if="!isPastDay" class="o_board_filter" t-att-class="{'o_board_filter_active': state.showDone}" t-on-click="toggleShowDone">
+                            <i class="fa fa-check-circle"/>
+                            <span t-out="labels.showDone"/>
+                        </button>
                     </div>
 
                     <div class="o_board_search">
@@ -128,6 +132,7 @@
                                     <span t-out="teamSummary(team)"/>
                                     <span t-if="team.gps_tracking_active" class="o_board_badge_gps_on" t-out="labels.gpsOn"/>
                                     <span t-else="" class="o_board_badge_gps_off" t-out="labels.gpsOff"/>
+                                    <span t-if="team.done_total" class="o_board_badge_done" t-out="team.done_total + '/' + team.stops_total"/>
                                     <span t-if="team.stops_total and !team.route_saved" class="o_board_badge_warn" t-out="labels.unsaved"/>
                                 </div>
                             </div>

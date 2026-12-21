@@ -168,6 +168,34 @@ class TestDayPlan(TransactionCase):
         )
         self.assertNotIn(tomorrow, today_operations)
 
+    def test_include_done_keeps_the_completed_jobs_of_the_day(self):
+        today = fields.Date.context_today(self.env.user)
+        team = self.env["field.operation.team"].create({"name": "Done Team"})
+        self.operation.team_id = team.id
+        done = self.operation.copy(
+            {
+                "subject": "Done Job",
+                "team_id": team.id,
+                "status": "done",
+                "end_date": fields.Datetime.to_datetime(
+                    datetime.combine(today, time(17))
+                ),
+            }
+        )
+        cancelled = self.operation.copy(
+            {"subject": "Cancelled Job", "team_id": team.id, "status": "cancel"}
+        )
+        Operation = self.env["field.operation"]
+        open_operations = Operation._day_operations_for_team(team, today)
+        all_operations = Operation._day_operations_for_team(
+            team, today, include_done=True
+        )
+        self.assertIn(self.operation, open_operations)
+        self.assertNotIn(done, open_operations, "a plan shows open jobs only")
+        self.assertIn(done, all_operations, "the history review needs the done jobs")
+        self.assertIn(self.operation, all_operations)
+        self.assertNotIn(cancelled, all_operations)
+
     def test_the_day_boundary_uses_the_user_timezone(self):
         """A job at 01:30 local is today for an Istanbul user, not yesterday."""
         self.env.user.tz = "Europe/Istanbul"

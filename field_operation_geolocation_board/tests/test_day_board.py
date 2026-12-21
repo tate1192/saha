@@ -270,6 +270,56 @@ class TestDayBoard(TransactionCase):
         )
         self.assertEqual(payload["teams"], [])
 
+    def test_a_past_day_includes_the_completed_jobs_by_default(self):
+        yesterday = self.day - timedelta(days=1)
+        done = self.env["field.operation"].create(
+            {
+                "subject": "Yesterday Done",
+                "partner_id": self.located_partner.id,
+                "team_id": self.team.id,
+                "start_date": fields.Datetime.to_datetime(
+                    datetime.combine(yesterday, time(9))
+                ),
+                "end_date": fields.Datetime.to_datetime(
+                    datetime.combine(yesterday, time(11))
+                ),
+                "status": "done",
+            }
+        )
+        payload = self.env["field.operation.team"]._day_board_data(
+            yesterday, team_ids=[self.team.id]
+        )
+        team = self._team_payload(payload)
+        self.assertTrue(payload["include_done"], "a past day is a history review")
+        stop = next(
+            item for item in team["stops"] if item["operation_id"] == done.id
+        )
+        self.assertTrue(stop["done"])
+        expected_end = fields.Datetime.context_timestamp(
+            done, done.end_date
+        ).strftime("%H:%M")
+        self.assertEqual(stop["end_time"], expected_end)
+        self.assertEqual(team["done_total"], 1)
+
+    def test_today_keeps_the_completed_jobs_out_unless_asked(self):
+        done = self._create_operation("Today Done", self.located_partner, 15)
+        done.status = "done"
+        payload = self._board()
+        team = self._team_payload(payload)
+        self.assertFalse(payload["include_done"])
+        self.assertNotIn(
+            done.id, [stop["operation_id"] for stop in team["stops"]]
+        )
+        with_done = self.env["field.operation.team"]._day_board_data(
+            self.day, team_ids=[self.team.id], include_done=True
+        )
+        team = self._team_payload(with_done)
+        stop = next(
+            item for item in team["stops"] if item["operation_id"] == done.id
+        )
+        self.assertTrue(stop["done"])
+        self.assertEqual(team["done_total"], 1)
+
     def test_done_and_cancelled_jobs_are_not_stops(self):
         done = self._create_operation("Done Stop", self.located_partner, 13)
         done.status = "done"

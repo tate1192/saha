@@ -55,6 +55,12 @@ msgstr ""
 
 #. module: field_operation_geolocation_board
 #. odoo-javascript
+#: code:addons/field_operation_geolocation_board/static/src/js/day_board_action.js:0
+msgid "Completed"
+msgstr ""
+
+#. module: field_operation_geolocation_board
+#. odoo-javascript
 #: code:addons/field_operation_geolocation_board/static/src/js/day_board_map.js:0
 msgid "Directions"
 msgstr ""
@@ -260,6 +266,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/field_operation_geolocation_board/models/field_operation_team.py:0
 msgid "You are not allowed to open the daily route board."
+msgstr ""
+
+#. module: field_operation_geolocation_board
+#. odoo-javascript
+#: code:addons/field_operation_geolocation_board/static/src/js/day_board_map.js:0
+msgid "done"
 msgstr ""
 
 #. module: field_operation_geolocation_board

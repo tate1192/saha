@@ -458,6 +458,15 @@
     color: #6b7280;
 }
 
+.o_board_badge_done {
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 10px;
+    white-space: nowrap;
+    background: #e0f2fe;
+    color: #075985;
+}
+
 .o_board_sidebar_empty {
     padding: 18px 12px;
     text-align: center;
@@ -522,6 +531,11 @@
 .o_board_marker {
     background: none;
     border: 0;
+}
+
+.o_board_stop_pin.o_board_stop_done {
+    opacity: 0.55;
+    box-shadow: none;
 }
 
 .o_board_stop_pin {
@@ -622,6 +636,12 @@
 
 .o_board_popup_meta {
     color: #374151;
+    margin-bottom: 2px;
+}
+
+.o_board_popup_done {
+    color: #166534;
+    font-weight: 600;
     margin-bottom: 2px;
 }
 

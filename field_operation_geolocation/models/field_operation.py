@@ -108,7 +108,7 @@ class FieldOperation(models.Model):
         ]
 
     @api.model
-    def _day_operations_for_team(self, team, day):
+    def _day_operations_for_team(self, team, day, include_done=False):
         """The operations of one team and day, in their current route order.
 
         Shared by the daily plan wizard and the dispatcher route board so the
@@ -117,13 +117,20 @@ class FieldOperation(models.Model):
         added afterwards must not wipe that order: sequenced stops keep their
         saved position, the new ones land at the end (earliest start first). A
         day without any manual order keeps the planned start time order.
+
+        ``include_done`` keeps the completed jobs too (the past-day review of
+        the board); cancelled jobs are never part of a day.
         """
         if not team or not day:
             return self.browse()
+        status_domain = (
+            [("status", "!=", "cancel")]
+            if include_done
+            else [("status", "not in", ("done", "cancel"))]
+        )
         domain = [
             ("team_id", "=", team.id),
-            ("status", "not in", ("done", "cancel")),
-        ] + self._plan_day_domain(day)
+        ] + status_domain + self._plan_day_domain(day)
         operations = self.search(domain, order="start_date asc, sequence asc, id asc")
         sequenced = operations.filtered("route_sequence").sorted(
             lambda operation: (
