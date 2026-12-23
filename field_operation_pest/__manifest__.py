@@ -2,7 +2,7 @@
     "name": "Field Operation Pest Form",
     "version": "19.0.1.3.0",
     "category": "Services/Field Service",
-    "summary": "Field service operation pest control forms",
+    "summary": "Field service operation pest control",
     "description": """
 Field Operation Pest Form
 =========================

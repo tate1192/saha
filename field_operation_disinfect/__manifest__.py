@@ -2,7 +2,7 @@
     "name": "Field Operation Disinfect Form",
     "version": "19.0.1.3.0",
     "category": "Services/Field Service",
-    "summary": "Field service operation disinfection forms",
+    "summary": "Field service operation disinfection",
     "description": """
 Field Operation Disinfect Form
 ==============================
