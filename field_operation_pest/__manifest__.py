@@ -1,11 +1,11 @@
 {
-    "name": "Field Operation Pest Form",
+    "name": "Field Operation Pest",
     "version": "19.0.1.3.0",
     "category": "Services/Field Service",
     "summary": "Field service operation pest control",
     "description": """
-Field Operation Pest Form
-=========================
+Field Operation Pest
+====================
 
 Pest control forms for field service operations.
 
