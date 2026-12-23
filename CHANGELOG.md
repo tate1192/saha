@@ -18,7 +18,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_contract_repeat` | `19.0.2.0.0` | AGPL-3 | Field Operation Contract Repeat Wizard |
 | `field_operation_contractor` | `19.0.1.1.0` | AGPL-3 | Field Operation Contractor |
 | `field_operation_cost` | `19.0.1.0.0` | AGPL-3 | Field Operation Cost |
-| `field_operation_disinfect` | `19.0.1.3.0` | AGPL-3 | Field Operation Disinfect Form |
+| `field_operation_disinfect` | `19.0.1.3.0` | AGPL-3 | Field Operation Disinfect |
 | `field_operation_disinfect_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Disinfect Common |
 | `field_operation_forms` | `19.0.1.2.0` | AGPL-3 | Field Operation Forms |
 | `field_operation_forms_disinfect` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Disinfect |
@@ -36,7 +36,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_map` | `19.0.1.1.0` | AGPL-3 | Field Operation Map |
 | `field_operation_mobile_api` | `19.0.1.4.1` | AGPL-3 | Field Operation Mobile API |
 | `field_operation_mobile_demo` | `19.0.1.0.0` | AGPL-3 | Field Operation Mobile Demo |
-| `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
+| `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
 | `field_operation_pest_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest Common |
 | `field_operation_pest_ipm` | `19.0.1.7.0` | AGPL-3 | Field Operation Pest IPM |
