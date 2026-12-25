@@ -1,33 +1,9 @@
 from odoo import http
 from odoo.http import request
 
-from ..schema import (
-    FORM_FIELDS,
-    JOB_FIELDS,
-    LOOKUP_MODELS,
-    SIGNATURE_FIELDS,
-    SYSTEM_FIELDS,
-    TYPE_FIELDS,
-    TYPE_LINES,
-    job_field_names,
-    job_lines,
-    service_type_of,
-)
+from ..schema import JOB_FIELDS, LOOKUP_MODELS, job_field_names, job_lines
 from ..schema import field_schema as _field_schema
 from .common import API_PREFIX, ok_response, require_token
-
-# Re-exported for the forms controller and the tests that imported them here.
-__all__ = [
-    "FORM_FIELDS",
-    "JOB_FIELDS",
-    "LOOKUP_MODELS",
-    "SIGNATURE_FIELDS",
-    "SYSTEM_FIELDS",
-    "TYPE_FIELDS",
-    "TYPE_LINES",
-    "field_schema",
-    "service_type_of",
-]
 
 
 def field_schema(model, names):
@@ -93,46 +69,3 @@ class FieldOperationMobileMeta(http.Controller):
                 "lines": [],
             }
         )
-
-    @http.route(
-        API_PREFIX + "/meta/forms",
-        type="http",
-        auth="none",
-        methods=["GET"],
-        csrf=False,
-        save_session=False,
-    )
-    @require_token
-    def form_meta(self, user, **kwargs):
-        service_type = (kwargs.get("type") or "").strip()
-        names = FORM_FIELDS + TYPE_FIELDS.get(service_type, [])
-        lines = TYPE_LINES.get(service_type)
-        payload = {
-            "service_type": service_type,
-            "fields": field_schema("field.operation.forms", names),
-            "lines": None,
-        }
-        if lines:
-            payload["lines"] = {
-                "field": lines["field"],
-                "fields": field_schema(lines["model"], lines["fields"]),
-            }
-        return ok_response(payload)
-
-    @http.route(
-        API_PREFIX + "/meta/service-types",
-        type="http",
-        auth="none",
-        methods=["GET"],
-        csrf=False,
-        save_session=False,
-    )
-    @require_token
-    def service_types(self, user, **kwargs):
-        """Which form extensions this database actually has installed."""
-        available = [
-            service_type
-            for service_type, spec in TYPE_LINES.items()
-            if spec["model"] in request.env
-        ]
-        return ok_response({"service_types": available})

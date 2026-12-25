@@ -11,8 +11,11 @@
 > modülü kurulu veritabanlarına dokunulmaz.
 
 Saha mobil uygulaması (`tate1192/saha-mobile-app`) için token tabanlı JSON API.
-Odoo 19 uçları `/api/mobile/v1` altında; oturum, iş kaydı ve şema güdümlü
-form uçları buradan açılır. Foto/konum uçları henüz yok.
+Odoo 19 uçları `/api/mobile/v1` altında; oturum, iş kaydı ve push uçları
+buradan açılır. Form uçları (`/forms*`, `/meta/forms`, `/meta/service-types`)
+`field_operation_forms_mobile` modülündedir: bu modül `field_operation_forms`'a
+bağımlı değildir, form modülünü istemeyen kurulum yalnız bunu kurar.
+Foto/konum uçları henüz yok.
 
 ## Uçlar
 
@@ -26,16 +29,14 @@ form uçları buradan açılır. Foto/konum uçları henüz yok.
 | GET | `/api/mobile/v1/jobs/<id>` | iş detayı + servis şeması + değerler + satırlar |
 | POST | `/api/mobile/v1/jobs/<id>` | beyaz listedeki iş alanlarını ve satırları kaydet |
 | POST | `/api/mobile/v1/jobs/<id>/status` | `progress` veya `done` |
-| GET | `/api/mobile/v1/jobs/<id>/forms` | işin formları |
-| GET | `/api/mobile/v1/forms/<id>` | form şeması + değerler + satırlar |
-| POST | `/api/mobile/v1/forms/<id>` | beyaz listedeki alanları ve satırları kaydet |
-| POST | `/api/mobile/v1/forms/<id>/signature` | müşteri/personel imzası (base64 PNG) |
-| POST | `/api/mobile/v1/forms/<id>/complete` | new → completed (imzalar tamamsa) |
 | GET | `/api/mobile/v1/meta/jobs` | kullanıcının görebildiği iş alanları; `?type=<t>` servis bloğunu da ekler |
-| GET | `/api/mobile/v1/meta/forms?type=<t>` | form + hizmet tipi alan şeması |
-| GET | `/api/mobile/v1/meta/service-types` | kurulu form eklentileri |
 | POST | `/api/mobile/v1/device/push` | cihazın push hedefini (FID) kaydeder/tazeler |
 | POST | `/api/mobile/v1/device/push/unregister` | çıkışta cihazın push hedefini siler |
+
+Form uçları (`GET /jobs/<id>/forms`, `GET/POST /forms/<id>`,
+`/forms/<id>/signature`, `/forms/<id>/complete`, `GET /meta/forms`,
+`GET /meta/service-types`) `field_operation_forms_mobile` modülündedir; aynı
+`/api/mobile/v1` öneki ve aynı bearer token'ı kullanır.
 
 Kimlik doğrulama: `Authorization: Bearer ***
 
@@ -117,10 +118,10 @@ cevabını döner.
 
 - Yalnızca **başarılı POST yazma** yanıtları önbelleğe alınır; 4xx/5xx/HTML
   yanıtlar kaydedilmez (gerçekten yeniden denenmelidir).
-- `@idempotent` yalnızca yazma uçlarında (`jobs/<id>`, `jobs/<id>/status`, `forms/<id>`,
-  `forms/<id>/signature`, `forms/<id>/complete`); okuma ve auth uçları asla
-  önbelleğe alınmaz. Anahtar kullanıcıya bağlıdır: ortak cihazda bir
-  personelin anahtarı başkasının cevabını döndürmez.
+- `@idempotent` yalnızca yazma uçlarında (`jobs/<id>`, `jobs/<id>/status`;
+  form yazmalarında `field_operation_forms_mobile` aynı dekoratörü kullanır);
+  okuma ve auth uçları asla önbelleğe alınmaz. Anahtar kullanıcıya bağlıdır:
+  ortak cihazda bir personelin anahtarı başkasının cevabını döndürmez.
 - Kayıtlar günlük `ir.cron` ile 30 günde bir temizlenir
   (`field.operation.mobile.request.purge()`).
 

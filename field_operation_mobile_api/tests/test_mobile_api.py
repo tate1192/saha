@@ -1,4 +1,3 @@
-import base64
 import hashlib
 import json
 from datetime import timedelta
@@ -47,7 +46,6 @@ class MobileApiCase(HttpCase):
             stale.unlink()
         Users = cls.env["res.users"].with_context(no_reset_password=True)
         cls.worker_group = cls.env.ref("field_operation.service_group_worker")
-        cls.forms_group = cls.env.ref("field_operation_forms.forms_user")
         self_group = cls.env.ref("base.group_user")
         cls.outsider = Users.create(
             {
@@ -67,9 +65,7 @@ class MobileApiCase(HttpCase):
                 "login": "worker@example.com",
                 "email": "worker@example.com",
                 "password": PASSWORD,
-                "group_ids": [
-                    (6, 0, [base_group.id, cls.worker_group.id, cls.forms_group.id])
-                ],
+                "group_ids": [(6, 0, [base_group.id, cls.worker_group.id])],
             }
         )
         cls.other_worker = Users.create(
@@ -87,9 +83,7 @@ class MobileApiCase(HttpCase):
                 "login": "office@example.com",
                 "email": "office@example.com",
                 "password": PASSWORD,
-                "group_ids": [
-                    (6, 0, [base_group.id, cls.office_group.id, cls.forms_group.id])
-                ],
+                "group_ids": [(6, 0, [base_group.id, cls.office_group.id])],
             }
         )
 
@@ -134,17 +128,6 @@ class MobileApiCase(HttpCase):
                 "status": "planned",
                 "start_date": fields.Datetime.now() + timedelta(days=2),
                 "user_id": cls.office.id,
-            }
-        )
-
-        cls.form = cls.env["field.operation.forms"].create(
-            {
-                "subject": "Servis formu",
-                "operation_id": cls.job.id,
-                "customer_id": cls.partner.id,
-                "person_ids": [(6, 0, [cls.employee.id])],
-                "status": "new",
-                "user_id": False,
             }
         )
 
@@ -308,79 +291,3 @@ class TestFieldOperationMobileMeta(MobileApiCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("records", response.json()["data"])
-
-    def test_form_schema_matches_the_installed_extensions(self):
-        payload = self._get(API + "/meta/forms", self._token()).json()["data"]
-        names = [field["name"] for field in payload["fields"]]
-        self.assertIn("customer_id", names)
-        self.assertIn("solution", names)
-        # No service type asked for, so no extension fields and no line block.
-        self.assertIsNone(payload["lines"])
-
-
-@tagged("post_install", "-at_install")
-class TestFieldOperationMobileFormFlow(MobileApiCase):
-    def test_form_detail_returns_schema_and_values(self):
-        payload = self._get(API + f"/forms/{self.form.id}", self._token()).json()[
-            "data"
-        ]
-        self.assertEqual(payload["id"], self.form.id)
-        self.assertEqual(payload["status"], "new")
-        self.assertFalse(payload["signed"])
-        self.assertIn("solution", [field["name"] for field in payload["fields"]])
-        self.assertIsNone(payload["lines"])
-
-    def test_worker_fills_and_completes_the_form(self):
-        token = self._token()
-        path = API + f"/forms/{self.form.id}"
-
-        saved = self._post(
-            path,
-            {
-                "values": {
-                    "description": "Filtre degisimi yapildi",
-                    "solution": "Sorun kalmadi",
-                    "customer_id": {"id": self.partner.id},
-                    # Not in the whitelist: must be ignored, not written.
-                    "status": "done",
-                }
-            },
-            token,
-        )
-        self.assertEqual(saved.status_code, 200)
-        values = saved.json()["data"]["values"]
-        # Odoo's html sanitizer wraps bare text in a paragraph.
-        self.assertIn("Sorun kalmadi", values["solution"])
-        self.assertEqual(self.form.status, "new")
-        self.assertIn("Sorun kalmadi", self.form.solution)
-
-        image = base64.b64encode(b"fake-png-bytes").decode()
-        for kind, name in (("customer", "Musteri A"), ("staff", "Saha Personeli")):
-            response = self._post(
-                path + "/signature",
-                {"kind": kind, "name": name, "image": image},
-                token,
-            )
-            self.assertEqual(response.status_code, 200)
-        self.assertTrue(self.form.signed)
-
-        completed = self._post(path + "/complete", {}, token)
-        self.assertEqual(completed.status_code, 200)
-        self.assertEqual(completed.json()["data"]["status"], "completed")
-        self.assertEqual(self.form.status, "completed")
-
-    def test_complete_without_signatures_is_refused(self):
-        response = self._post(
-            API + f"/forms/{self.form.id}/complete", {}, self._token()
-        )
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.json()["error"]["code"], "SIGNATURE_REQUIRED")
-
-    def test_invalid_signature_payload_is_refused(self):
-        response = self._post(
-            API + f"/forms/{self.form.id}/signature",
-            {"kind": "staff", "name": "X", "image": "not-base64!!"},
-            self._token(),
-        )
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.json()["error"]["code"], "INVALID_IMAGE")

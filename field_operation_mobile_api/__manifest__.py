@@ -1,6 +1,6 @@
 {
     "name": "Field Operation Mobile API",
-    "version": "19.0.1.4.1",
+    "version": "19.0.2.0.0",
     "category": "Services/Field Service",
     "summary": "Mobile API for the field operation app",
     "author": "Softteknik Bilişim",
@@ -8,7 +8,6 @@
     "license": "AGPL-3",
     "depends": [
         "field_operation",
-        "field_operation_forms",
         "hr",
     ],
     "data": [
