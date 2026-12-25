@@ -1,7 +1,9 @@
 import json
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
-from odoo import fields
+from odoo import SUPERUSER_ID, api, fields, sql_db
 from odoo.tests import tagged
 
 from .test_mobile_api import API, MobileApiCase
@@ -58,19 +60,99 @@ class TestFieldOperationMobileIdempotency(MobileApiCase):
         self.assertEqual(Model.find_payload(self.office, "same-key"), {"a": 2})
         self.assertEqual(Model.search_count([]), 2)
 
-    def test_request_key_is_scoped_to_the_endpoint(self):
+    def test_failed_write_is_not_cached_and_can_be_retried_with_same_key(self):
+        token = self._token()
+        path = API + f"/jobs/{self.job.id}/status"
+        key = "retry-after-error"
+        bad = self._post_with_headers(
+            path, {"status": "invalid"}, token, {"X-Client-Request-Id": key}
+        )
+        self.assertEqual(bad.status_code, 400)
+        good = self._post_with_headers(
+            path, {"status": "progress"}, token, {"X-Client-Request-Id": key}
+        )
+        self.assertEqual(good.status_code, 200)
+        replay = self._post_with_headers(
+            path, {"status": "done"}, token, {"X-Client-Request-Id": key}
+        )
+        self.assertEqual(replay.status_code, 200)
+        self.assertEqual(replay.json()["data"]["status"], "progress")
+
+    def test_find_payload_matches_the_unique_constraint(self):
+        """Lookup and UNIQUE(user_id, request_key) must agree on the key."""
         Model = self.env["field.operation.mobile.request"].sudo()
         Model.search([]).unlink()
         Model.remember(self.worker, "shared-key", "/jobs/1", {"a": 1})
-        self.assertEqual(
-            Model.find_payload(self.worker, "shared-key", "/jobs/1"), {"a": 1}
-        )
-        self.assertIsNone(Model.find_payload(self.worker, "shared-key", "/jobs/2"))
+        self.assertEqual(Model.find_payload(self.worker, "shared-key"), {"a": 1})
 
-    def test_lock_key_can_be_taken_repeatedly(self):
-        Model = self.env["field.operation.mobile.request"].sudo()
-        self.assertTrue(Model.lock_key(self.worker, "queue-item-1"))
-        self.assertTrue(Model.lock_key(self.worker, "queue-item-1"))
+    def test_concurrent_replay_waits_for_claim_and_reads_fresh_cache(self):
+        """A losing replay must see the winner's commit despite REPEATABLE READ.
+
+        Two real (non-test) cursors reproduce two overlapping HTTP requests.
+        The winner holds the unique index entry while the loser pins its
+        snapshot, so the loser's own cursor cannot see the committed cache row;
+        only the fresh connection read lets it replay instead of writing again.
+        """
+        key = "concurrent-queue-item"
+        endpoint = API + f"/jobs/{self.job.id}"
+        winner_claimed = threading.Event()
+        loser_snapshot = threading.Event()
+        errors = []
+
+        def clean():
+            with sql_db.db_connect(self.env.cr.dbname).cursor() as cr:
+                cr.execute(
+                    "DELETE FROM field_operation_mobile_request WHERE request_key = %s",
+                    (key,),
+                )
+
+        clean()
+        self.addCleanup(clean)
+
+        def env_of(cr):
+            return api.Environment(cr, SUPERUSER_ID, {})
+
+        def winner():
+            try:
+                with sql_db.db_connect(self.env.cr.dbname).cursor() as cr:
+                    env = env_of(cr)
+                    model = env["field.operation.mobile.request"].sudo()
+                    self.assertTrue(model.claim(env.user, key, endpoint))
+                    model.remember(env.user, key, endpoint, {"written": 1})
+                    winner_claimed.set()
+                    if not loser_snapshot.wait(timeout=15):
+                        errors.append(TimeoutError("loser snapshot"))
+            except Exception as exc:  # noqa: BLE001 - reported below
+                errors.append(("winner", repr(exc)))
+                winner_claimed.set()
+
+        def loser():
+            try:
+                if not winner_claimed.wait(timeout=15):
+                    errors.append(TimeoutError("winner claim"))
+                    return
+                with sql_db.db_connect(self.env.cr.dbname).cursor() as cr:
+                    env = env_of(cr)
+                    model = env["field.operation.mobile.request"].sudo()
+                    # Snapshot taken while the winner's INSERT is uncommitted.
+                    self.assertIsNone(model.find_payload(env.user, key))
+                    loser_snapshot.set()
+                    self.assertFalse(model.claim(env.user, key, endpoint))
+                    # The REPEATABLE READ snapshot is still stale after waiting.
+                    self.assertIsNone(model.find_payload(env.user, key))
+                    self.assertEqual(
+                        model.find_payload_fresh(env.user, key), {"written": 1}
+                    )
+            except Exception as exc:  # noqa: BLE001 - reported below
+                errors.append(("loser", repr(exc)))
+                loser_snapshot.set()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            future_winner = pool.submit(winner)
+            future_loser = pool.submit(loser)
+            future_winner.result(timeout=30)
+            future_loser.result(timeout=30)
+        self.assertEqual(errors, [])
 
     def test_too_long_request_id_is_rejected(self):
         response = self._post_with_headers(

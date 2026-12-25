@@ -120,10 +120,12 @@ cevabını döner.
   form yazmalarında `field_operation_forms_api` aynı dekoratörü kullanır);
   okuma ve auth uçları asla önbelleğe alınmaz. Anahtar kullanıcıya bağlıdır:
   ortak cihazda bir personelin anahtarı başkasının cevabını döndürmez.
-- Aynı anahtarın eşzamanlı tekrarları transaction süresince advisory lock ile
-  sıraya alınır; böylece ilk yazma commit olmadan ikinci istek önbelleği
-  okuyamaz. Anahtar `(user_id, request_key, endpoint)` ile eşleştirilir; 128
-  karakterden uzun anahtar 400 döner.
+- Aynı anahtarın eşzamanlı tekrarları, yazmadan önce
+  `INSERT ... ON CONFLICT DO NOTHING` ile atomik olarak rezerve edilir; bekleyen
+  istek kazanan commit ettikten sonra önbelleği (gerekirse taze bağlantıdan,
+  çünkü istenin REPEATABLE READ snapshot'ı commit'i görmez) okur. Anahtar
+  `UNIQUE(user_id, request_key)` ile tekildir; 128 karakterden uzun anahtarlar
+  400 döner.
 - Kayıtlar günlük `ir.cron` ile 30 günde bir temizlenir
   (`field.operation.mobile.request.purge()`).
 

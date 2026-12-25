@@ -49,7 +49,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
 
-## [field_operation_api: 19.0.3.1.1] — 2026-12-25
+## [field_operation_api: 19.0.3.1.1] — 2026-12-25 — #142
 
 ### Mobil API CORS, idempotency ve test dayanıklılığı
 
@@ -57,9 +57,12 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
   uçlarında (form API'si dahil) kimlik doğrulamasından önce yanıtlanıyor;
   `Access-Control-Allow-Headers` listesine `X-Client-Request-Id` ve
   `X-Expected-Write-Date` eklendi. Origin whitelist'i değişmedi.
-- **Idempotency:** Aynı `X-Client-Request-Id` için eşzamanlı tekrarlar
-  transaction advisory lock ile serileştiriliyor, önbellek uç noktaya göre
-  ayrılıyor ve 128 karakterden uzun anahtarlar 400 ile reddediliyor.
+- **Idempotency:** Aynı `X-Client-Request-Id` için eşzamanlı tekrarlar yazmadan
+  önce `INSERT ... ON CONFLICT DO NOTHING` ile atomik rezervasyon alıyor;
+  bekleyen istek kazananın commit'ini (REPEATABLE READ snapshot'ını aşmak için
+  gerekirse taze bağlantıdan) okuyup yazmayı tekrar çalıştırmıyor. 128
+  karakterden uzun anahtarlar 400 ile reddediliyor; lookup ve
+  `UNIQUE(user_id, request_key)` tutarlı.
 - **Diğer:** Başarılı login aynı penceredeki hata sayacını sıfırlıyor; kapalı
   işte `INVALID_TRANSITION` çakışma kontrolünden önce dönüyor; okunamayan FCM
   service account dosyası cron'u çökertmiyor.

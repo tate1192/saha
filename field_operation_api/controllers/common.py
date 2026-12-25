@@ -124,14 +124,17 @@ def idempotent(fn):
                 "INVALID_REQUEST_ID", "İstek kimliği çok uzun.", status=400
             )
         model = request.env[REQUEST_MODEL].sudo()
+        # Reserve the key before running the write. A concurrent replay's
+        # claim() waits until the winner commits, then needs a fresh connection
+        # if its REPEATABLE READ snapshot predates that commit. The ORM read
+        # still comes first for Odoo's single-transaction test mode.
         endpoint = request.httprequest.path
-        # Serialize overlapping replays of the same key until the first
-        # transaction (including remember()) commits; otherwise both requests
-        # would pass find_payload() and run the write twice.
-        model.lock_key(user, key)
-        cached = model.find_payload(user, key, endpoint)
-        if cached is not None:
-            return ok_response(cached)
+        if not model.claim(user, key, endpoint):
+            cached = model.find_payload(user, key)
+            if cached is None:
+                cached = model.find_payload_fresh(user, key)
+            if cached is not None:
+                return ok_response(cached)
         response = fn(*args, **kwargs)
         data = _ok_data(response)
         if data is not None:
