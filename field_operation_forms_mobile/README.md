@@ -1,12 +1,12 @@
 # Field Operation Forms Mobile
 
 Formlar için mobil API. `field_operation_forms` **kuruluysa** kullanılır; iş
-listesi uygulaması yalnız `field_operation_mobile_api` kurar (o modül bu
+listesi uygulaması yalnız `field_operation_api` kurar (o modül bu
 modüle ve `field_operation_forms`'a bağımlı değildir).
 
-`depends`: `field_operation_mobile_api` + `field_operation_forms`. Kimlik
+`depends`: `field_operation_api` + `field_operation_forms`. Kimlik
 doğrulama, token yenileme ve ortak hata/idempotency yardımcıları
-`field_operation_mobile_api`'den gelir; uçlar aynı `/api/mobile/v1` öneki ve
+`field_operation_api`'den gelir; uçlar aynı `/api/mobile/v1` öneki ve
 aynı bearer token altındadır.
 
 ## Uçlar

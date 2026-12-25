@@ -3,12 +3,12 @@
 from odoo import http
 from odoo.http import request
 
-from odoo.addons.field_operation_mobile_api.controllers.common import (
+from odoo.addons.field_operation_api.controllers.common import (
     API_PREFIX,
     ok_response,
     require_token,
 )
-from odoo.addons.field_operation_mobile_api.schema import field_schema as _field_schema
+from odoo.addons.field_operation_api.schema import field_schema as _field_schema
 
 from ..schema import FORM_FIELDS, TYPE_FIELDS, TYPE_LINES
 

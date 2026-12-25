@@ -1,13 +1,13 @@
 # Field Operation Mobile API
 
-> Teknik modül adı `field_operation_mobile_api`. `saha-mobil` deposundaki
+> Teknik modül adı `field_operation_api`. `saha-mobil` deposundaki
 > `/saha` PWA'sı `field_operation_mobile` adıyla ayrı bir modüldür; bu modül
 > token'lı JSON API'sini (`/api/mobile/v1`) sağlar.
 >
 > Eski addaki (`field_operation_mobile`) API kurulumu olan veritabanları için
 > `pre_init_hook` vardır: modül ilk kurulumda eski kaydı, XML ID'lerini ve
-> bağımlılık satırlarını `field_operation_mobile_api` adına devralır; elle
-> temizlik gerekmez (`-i field_operation_mobile_api` yeter). Aynı addaki PWA
+> bağımlılık satırlarını `field_operation_api` adına devralır; elle
+> temizlik gerekmez (`-i field_operation_api` yeter). Aynı addaki PWA
 > modülü kurulu veritabanlarına dokunulmaz.
 
 Saha mobil uygulaması (`tate1192/saha-mobile-app`) için token tabanlı JSON API.
@@ -82,7 +82,7 @@ JWT'sini kendisi imzalar (`requests` + `cryptography`).
 - `field_operation_machine` kuruluysa her işte makine alanları (`alarm_number`,
   `machine_fault`, garanti alanları; web formunda tip kapısı yok).
 - Modül kurulu değilse alan modelde olmadığı için `fields_get` onu düşürür,
-  satır modeli de `lines` içine girmez; `field_operation_mobile_api` servis
+  satır modeli de `lines` içine girmez; `field_operation_api` servis
   modüllerine import/bağımlılık ile bağlanmaz.
 
 `POST /jobs/<id>` gövdesi `{"values": {...}, "lines": [{"field": "...",
@@ -102,7 +102,7 @@ kaydetme ile aynıdır.
 - Login denemeleri (login + IP başına 15 dakikada 10 hata) kilitlenir; kayıtlar
   bir gün sonra temizlenir.
 - CORS varsayılan kapalı. Web istemcisi için
-  `field_operation_mobile_api.cors_origins` sistem parametresine virgülle ayrılmış
+  `field_operation_api.cors_origins` sistem parametresine virgülle ayrılmış
   origin listesi yazılır.
 - Kayıt kuralları delinmez: istek kullanıcının env'ine geçirilir
   (`request.update_env(user=user)`), böylece saha personeli yalnızca kendi
@@ -136,19 +136,19 @@ kullanıcıya sorabilir. Başlık/alan gönderilmezse davranış eskisi gibi sü
 ## Kurulum
 
 API modülü eski adda (`field_operation_mobile`) kurulu bir veritabanında
-`-i field_operation_mobile_api` (ya da bağımlı bir modülün `-u`'su) yeterlidir:
+`-i field_operation_api` (ya da bağımlı bir modülün `-u`'su) yeterlidir:
 `pre_init_hook` eski modül kaydını, XML ID'lerini ve bağımlılık satırlarını
 yeni adda taşır; cron/kayıt kuralları çoğalmaz.
 
 ```bash
-odoo-bin -c odoo.conf -d <db> -i field_operation_mobile_api --stop-after-init
+odoo-bin -c odoo.conf -d <db> -i field_operation_api --stop-after-init
 ```
 
 Testler:
 
 ```bash
-odoo-bin -c odoo.conf -d <db> -u field_operation_mobile_api \
-  --test-enable --test-tags=/field_operation_mobile_api --stop-after-init
+odoo-bin -c odoo.conf -d <db> -u field_operation_api \
+  --test-enable --test-tags=/field_operation_api --stop-after-init
 ```
 
 ## Görünürlük

@@ -9,7 +9,7 @@ Lisans: AGPL-3 · Yazar: Softteknik Bilişim · Kod ve docstring İngilizce, dok
 | Modül | Ne yapar |
 |---|---|
 | `field_operation` | İş kaydı, ekip/bölge planlama, durum akışı, portal erişimi, PDF servis teslim formu |
-| `field_operation_mobile_api` | Mobil API: token'lı `/api/mobile/v1` uçları (oturum, iş listesi, form doldurma, imza); Flutter/JSON istemciler |
+| `field_operation_api` | Mobil API: token'lı `/api/mobile/v1` uçları (oturum, iş listesi, push); Flutter/JSON istemciler |
 | `field_operation_mobile_demo` | Mobil API'yi boş veritabanında denemek için demo veri (2 saha personeli, 1 ofis, 12 iş/form) |
 | `field_operation_sale` | Servis ↔ satış köprüsü: işten satış siparişi üretimi (wizard), sipariş satırlarından servis üretimi, fatura servis referansı |
 | `field_operation_invoice` | Servis ↔ fatura köprüsü: tekli ve konsolide (çoklu) fatura sihirbazı, iş ↔ fatura çift yönlü bağ, faturalama/ödeme rozetleri |
