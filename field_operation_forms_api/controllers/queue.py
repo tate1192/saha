@@ -22,7 +22,7 @@ from odoo.addons.field_operation_api.controllers.common import (
 )
 
 FORMS = "field.operation.forms"
-MODULE = "field_operation_forms_mobile"
+MODULE = "field_operation_forms_api"
 #: What the worker still has to do; ``done`` and ``cancel`` leave his list.
 OPEN_STATUSES = ("new", "completed")
 DEFAULT_LIMIT = 30

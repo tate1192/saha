@@ -13,7 +13,7 @@
 Saha mobil uygulaması (`tate1192/saha-mobile-app`) için token tabanlı JSON API.
 Odoo 19 uçları `/api/mobile/v1` altında; oturum, iş kaydı ve push uçları
 buradan açılır. Form uçları (`/forms*`, `/meta/forms`, `/meta/service-types`)
-`field_operation_forms_mobile` modülündedir: bu modül `field_operation_forms`'a
+`field_operation_forms_api` modülündedir: bu modül `field_operation_forms`'a
 bağımlı değildir, form modülünü istemeyen kurulum yalnız bunu kurar.
 Foto/konum uçları henüz yok.
 
@@ -35,7 +35,7 @@ Foto/konum uçları henüz yok.
 
 Form uçları (`GET /jobs/<id>/forms`, `GET/POST /forms/<id>`,
 `/forms/<id>/signature`, `/forms/<id>/complete`, `GET /meta/forms`,
-`GET /meta/service-types`) `field_operation_forms_mobile` modülündedir; aynı
+`GET /meta/service-types`) `field_operation_forms_api` modülündedir; aynı
 `/api/mobile/v1` öneki ve aynı bearer token'ı kullanır.
 
 Kimlik doğrulama: `Authorization: Bearer ***
@@ -119,7 +119,7 @@ cevabını döner.
 - Yalnızca **başarılı POST yazma** yanıtları önbelleğe alınır; 4xx/5xx/HTML
   yanıtlar kaydedilmez (gerçekten yeniden denenmelidir).
 - `@idempotent` yalnızca yazma uçlarında (`jobs/<id>`, `jobs/<id>/status`;
-  form yazmalarında `field_operation_forms_mobile` aynı dekoratörü kullanır);
+  form yazmalarında `field_operation_forms_api` aynı dekoratörü kullanır);
   okuma ve auth uçları asla önbelleğe alınmaz. Anahtar kullanıcıya bağlıdır:
   ortak cihazda bir personelin anahtarı başkasının cevabını döndürmez.
 - Kayıtlar günlük `ir.cron` ile 30 günde bir temizlenir

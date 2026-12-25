@@ -10,7 +10,7 @@ The token/push API module changed its technical name twice:
 
 Databases that installed the API under either old name still register it under
 that name: the module row, the XMLIDs of its models/ACLs/crons and the
-dependency rows of its dependents (field_operation_forms_mobile,
+dependency rows of its dependents (field_operation_forms_api,
 field_operation_mobile_demo) all point at a module that no longer exists in the
 addons path. Installing the new module next to those leftovers would create a
 second set of crons and access rules while leaving the old ones orphaned.
