@@ -22,10 +22,10 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_disinfect` | `19.0.1.3.0` | AGPL-3 | Field Operation Disinfect |
 | `field_operation_disinfect_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Disinfect Common |
 | `field_operation_forms` | `19.0.1.2.0` | AGPL-3 | Field Operation Forms |
+| `field_operation_forms_api` | `19.0.1.2.0` | AGPL-3 | Field Operation Forms API |
 | `field_operation_forms_disinfect` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Disinfect |
 | `field_operation_forms_ext` | `19.0.1.1.0` | AGPL-3 | Field Operation Forms Extension |
 | `field_operation_forms_grease_duct` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Grease Duct |
-| `field_operation_forms_mobile` | `19.0.1.1.0` | AGPL-3 | Field Operation Forms Mobile |
 | `field_operation_forms_pest` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Pest |
 | `field_operation_gantt` | `19.0.1.2.0` | AGPL-3 | Field Operation Gantt |
 | `field_operation_geolocation` | `19.0.1.12.0` | AGPL-3 | Field Operation Geolocation |
@@ -48,6 +48,20 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_forms_api: 19.0.1.2.0] — 2026-12-25 — #140
+
+### Modül adı `field_operation_forms_mobile` → `field_operation_forms_api`
+
+- **Rename:** klasör + manifest `name` ("Field Operation Forms API"), sürüm
+  19.0.1.2.0. `queue.py`'deki `/meta/forms-queue` modül adı sabiti, README ve CI
+  `MODULES` listesi yeni ada geçti. Uçların yolu değişmedi (`/api/mobile/v1`).
+- **Kurulu DB'ler:** `hooks.py` `field_operation_forms_mobile` kaydını yeni ada
+  devralır (modül satırı, XMLID'ler, bağımlılık satırları); `-i
+  field_operation_forms_api` yeter, yeniden kurulum yok.
+- **Testler:** eski satırın taşınması ve eski satır yokken hook'un no-op kalması;
+  yerel Odoo 19: 75 test, 0 hata + eski adlı DB'de `-i` ve `-u` uçtan uca
+  doğrulandı.
 
 ## [field_operation_api: 19.0.3.0.0] — 2026-12-25 — #139
 

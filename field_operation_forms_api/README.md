@@ -1,4 +1,4 @@
-# Field Operation Forms Mobile
+# Field Operation Forms API
 
 Formlar için mobil API. `field_operation_forms` **kuruluysa** kullanılır; iş
 listesi uygulaması yalnız `field_operation_api` kurar (o modül bu
@@ -30,9 +30,9 @@ eklentileri, imza alanları); kuyruk ucu `controllers/queue.py`, form uçları
 ## Kurulum / test
 
 ```bash
-odoo-bin -c odoo.conf -d <db> -i field_operation_forms_mobile --stop-after-init
-odoo-bin -c odoo.conf -d <db> -u field_operation_forms_mobile \
-  --test-enable --test-tags=/field_operation_forms_mobile --stop-after-init
+odoo-bin -c odoo.conf -d <db> -i field_operation_forms_api --stop-after-init
+odoo-bin -c odoo.conf -d <db> -u field_operation_forms_api \
+  --test-enable --test-tags=/field_operation_forms_api --stop-after-init
 ```
 
 ## Davranış
