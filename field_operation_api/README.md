@@ -3,12 +3,6 @@
 > Teknik modül adı `field_operation_api`. `saha-mobil` deposundaki
 > `/saha` PWA'sı `field_operation_mobile` adıyla ayrı bir modüldür; bu modül
 > token'lı JSON API'sini (`/api/mobile/v1`) sağlar.
->
-> Eski addaki (`field_operation_mobile`) API kurulumu olan veritabanları için
-> `pre_init_hook` vardır: modül ilk kurulumda eski kaydı, XML ID'lerini ve
-> bağımlılık satırlarını `field_operation_api` adına devralır; elle
-> temizlik gerekmez (`-i field_operation_api` yeter). Aynı addaki PWA
-> modülü kurulu veritabanlarına dokunulmaz.
 
 Saha mobil uygulaması (`tate1192/saha-mobile-app`) için token tabanlı JSON API.
 Odoo 19 uçları `/api/mobile/v1` altında; oturum, iş kaydı ve push uçları
@@ -135,10 +129,9 @@ kullanıcıya sorabilir. Başlık/alan gönderilmezse davranış eskisi gibi sü
 
 ## Kurulum
 
-API modülü eski adda (`field_operation_mobile`) kurulu bir veritabanında
-`-i field_operation_api` (ya da bağımlı bir modülün `-u`'su) yeterlidir:
-`pre_init_hook` eski modül kaydını, XML ID'lerini ve bağımlılık satırlarını
-yeni adda taşır; cron/kayıt kuralları çoğalmaz.
+Temiz kurulum: `-i field_operation_api`. Eski adlarla (`field_operation_mobile`,
+`field_operation_mobile_api`) kurulu bir veritabanına geçiş için migration
+hook'u yoktur; eski kayıtları elle kaldırıp yeni adla kurun.
 
 ```bash
 odoo-bin -c odoo.conf -d <db> -i field_operation_api --stop-after-init

@@ -1,6 +1,6 @@
 {
     "name": "Field Operation Forms API",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.0",
     "category": "Services/Field Service",
     "summary": "Forms mobile API: form queue, detail, save, signature, complete",
     "author": "Softteknik Bilişim",
@@ -17,7 +17,6 @@
     # kayitlar uzerinde calisiyor, yetkiyi field_operation_forms'un ACL'i ve
     # record rule'lari veriyor. Yuklenecek veri dosyasi yok.
     "data": [],
-    "pre_init_hook": "pre_init_hook",
     "installable": True,
     "auto_install": False,
     "application": False,
