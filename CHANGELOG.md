@@ -13,7 +13,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 |---|---|---|---|
 | `field_operation` | `19.0.2.9.2` | AGPL-3 | Field Operation |
 | `field_operation_agreement` | `19.0.1.2.0` | AGPL-3 | Field Operation Agreement |
-| `field_operation_api` | `19.0.3.0.0` | AGPL-3 | Field Operation API |
+| `field_operation_api` | `19.0.3.1.0` | AGPL-3 | Field Operation API |
 | `field_operation_attendance` | `19.0.1.1.0` | AGPL-3 | Field Operation Attendance Report |
 | `field_operation_contract` | `19.0.1.4.0` | AGPL-3 | Field Operation Contract Management |
 | `field_operation_contract_repeat` | `19.0.2.0.0` | AGPL-3 | Field Operation Contract Repeat Wizard |
@@ -22,7 +22,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_disinfect` | `19.0.1.3.0` | AGPL-3 | Field Operation Disinfect |
 | `field_operation_disinfect_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Disinfect Common |
 | `field_operation_forms` | `19.0.1.2.0` | AGPL-3 | Field Operation Forms |
-| `field_operation_forms_api` | `19.0.1.2.0` | AGPL-3 | Field Operation Forms API |
+| `field_operation_forms_api` | `19.0.1.3.0` | AGPL-3 | Field Operation Forms API |
 | `field_operation_forms_disinfect` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Disinfect |
 | `field_operation_forms_ext` | `19.0.1.1.0` | AGPL-3 | Field Operation Forms Extension |
 | `field_operation_forms_grease_duct` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Grease Duct |
@@ -48,6 +48,17 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_api: 19.0.3.1.0 · field_operation_forms_api: 19.0.1.3.0] — 2026-12-25 — #141
+
+### Rename migration `pre_init_hook`'ları kaldırıldı
+
+- Canlıda eski adlarla (`field_operation_mobile`, `field_operation_mobile_api`,
+  `field_operation_forms_mobile`) kurulu müşteri olmadığı için iki modülün
+  `hooks.py`, rename testleri, manifest `pre_init_hook` girdileri ve README'deki
+  migration notları kaldırıldı.
+- Kurulum artık temiz kurulum gibi: `-i field_operation_api` ve
+  `-i field_operation_forms_api`.
 
 ## [field_operation_forms_api: 19.0.1.2.0] — 2026-12-25 — #140
 
