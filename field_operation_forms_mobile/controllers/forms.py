@@ -5,10 +5,7 @@ from odoo import fields, http
 from odoo.exceptions import AccessError
 from odoo.http import request
 
-from ..schema import schema_type
-from ..schema import shape as _shape
-from ..schema import writable as _writable
-from .common import (
+from odoo.addons.field_operation_mobile_api.controllers.common import (
     API_PREFIX,
     access_error,
     conflict_error,
@@ -18,17 +15,25 @@ from .common import (
     ok_response,
     require_token,
 )
-from .meta import (
+from odoo.addons.field_operation_mobile_api.schema import field_schema as _field_schema
+from odoo.addons.field_operation_mobile_api.schema import schema_type
+from odoo.addons.field_operation_mobile_api.schema import shape as _shape
+from odoo.addons.field_operation_mobile_api.schema import writable as _writable
+
+from ..schema import (
     FORM_FIELDS,
     SIGNATURE_FIELDS,
     TYPE_FIELDS,
     TYPE_LINES,
-    field_schema,
     service_type_of,
 )
 
 FORMS = "field.operation.forms"
 MAX_SIGNATURE_BYTES = 2 * 1024 * 1024
+
+
+def field_schema(model, names):
+    return _field_schema(request.env, model, names)
 
 
 def _iso(value):

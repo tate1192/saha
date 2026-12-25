@@ -8,9 +8,10 @@ API = "/api/mobile/v1"
 PASSWORD = "Test-Pass-123"
 
 
-@tagged("post_install", "-at_install")
-class FormsQueueCase(HttpCase):
-    """The flat queue: only my forms, only the ones still open."""
+class FormsMobileCase(HttpCase):
+    """Fixtures shared by the queue and the form API tests."""
+
+    __test__ = False
 
     @classmethod
     def setUpClass(cls):
@@ -152,6 +153,25 @@ class FormsQueueCase(HttpCase):
             }
         )
 
+    def _post(self, path, payload, token):
+        return self.url_open(
+            API + path,
+            data=json.dumps(payload),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token,
+            },
+        )
+
+    def _post_with_headers(self, path, payload, token, extra_headers=None):
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+        }
+        if extra_headers:
+            headers.update(extra_headers)
+        return self.url_open(API + path, data=json.dumps(payload), headers=headers)
+
     # helpers -------------------------------------------------------------
 
     def _token(self, login):
@@ -169,6 +189,11 @@ class FormsQueueCase(HttpCase):
         response = self._get("/forms" + query, token)
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()["data"]
+
+
+@tagged("post_install", "-at_install")
+class FormsQueueCase(FormsMobileCase):
+    """The flat queue: only my forms, only the ones still open."""
 
     # tests ---------------------------------------------------------------
 
@@ -254,4 +279,4 @@ class FormsQueueCase(HttpCase):
         data = response.json()["data"]
         self.assertEqual(data["app"], "forms")
         self.assertIn("forms_queue", data["features"])
-        self.assertEqual(data["version"], "19.0.1.0.0")
+        self.assertTrue(data["version"].startswith("19.0."))

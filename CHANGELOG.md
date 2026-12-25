@@ -24,7 +24,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_forms_disinfect` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Disinfect |
 | `field_operation_forms_ext` | `19.0.1.1.0` | AGPL-3 | Field Operation Forms Extension |
 | `field_operation_forms_grease_duct` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Grease Duct |
-| `field_operation_forms_mobile` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Mobile |
+| `field_operation_forms_mobile` | `19.0.1.1.0` | AGPL-3 | Field Operation Forms Mobile |
 | `field_operation_forms_pest` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Pest |
 | `field_operation_gantt` | `19.0.1.2.0` | AGPL-3 | Field Operation Gantt |
 | `field_operation_geolocation` | `19.0.1.12.0` | AGPL-3 | Field Operation Geolocation |
@@ -34,7 +34,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_invoice` | `19.0.1.0.1` | AGPL-3 | Field Operation Invoice |
 | `field_operation_machine` | `19.0.1.2.0` | AGPL-3 | Field Operation Machine |
 | `field_operation_map` | `19.0.1.1.0` | AGPL-3 | Field Operation Map |
-| `field_operation_mobile_api` | `19.0.1.4.1` | AGPL-3 | Field Operation Mobile API |
+| `field_operation_mobile_api` | `19.0.2.0.0` | AGPL-3 | Field Operation Mobile API |
 | `field_operation_mobile_demo` | `19.0.1.0.0` | AGPL-3 | Field Operation Mobile Demo |
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
@@ -48,6 +48,27 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_mobile_api: 19.0.2.0.0 · field_operation_forms_mobile: 19.0.1.1.0] — 2026-12-25 — #138
+
+### Mobil API forms'tan ayrıldı: form uçları field_operation_forms_mobile'de
+
+- **Bağımlılık:** `field_operation_mobile_api` artık `field_operation_forms`'a
+  bağımlı değil (`depends: field_operation, hr`). Form modülünü istemeyen
+  müşteri yalnız mobil API'yi kurar; kurulumda forms modülleri gelmez.
+- **Taşınan uçlar** (`field_operation_forms_mobile`, aynı `/api/mobile/v1`
+  öneki ve bearer token): `GET /jobs/<id>/forms`, `GET/POST /forms/<id>`,
+  `POST /forms/<id>/signature`, `POST /forms/<id>/complete`,
+  `GET /meta/forms`, `GET /meta/service-types`. Flat kuyruk (`GET /forms`,
+  `GET /meta/forms-queue`) zaten bu modüldeydi.
+- **Kod:** `controllers/forms.py` + form şema listeleri (`FORM_FIELDS`,
+  `TYPE_FIELDS`, `TYPE_LINES`, `SIGNATURE_FIELDS`, `service_type_of`)
+  `field_operation_forms_mobile/schema.py`'ye, meta uçları
+  `controllers/meta.py`'ye taşındı; generic şema yardımcıları
+  `field_operation_mobile_api.schema`'da kaldı. README iki modüle bölündü.
+- **Testler:** form akışı + idempotency/409 testleri
+  `field_operation_forms_mobile/tests/test_forms_api.py`'ye taşındı; mobile_api
+  testlerinde forms referansı kalmadı. Yerel Odoo 19: 71 test, 0 hata.
 
 ## [field_operation_geolocation_board: 19.0.1.7.0] — 2026-12-21 — #137
 
