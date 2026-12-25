@@ -72,8 +72,14 @@ class FieldOperationPushFcm(models.AbstractModel):
                     "field_operation.push.service_account: %s is not a file", path
                 )
                 return None
-            with open(path, encoding="utf-8") as handle:
-                raw = handle.read()
+            try:
+                with open(path, encoding="utf-8") as handle:
+                    raw = handle.read()
+            except OSError:
+                _logger.warning(
+                    "field_operation.push.service_account: %s could not be read", path
+                )
+                return None
         try:
             data = json.loads(raw)
         except ValueError:

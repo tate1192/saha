@@ -38,10 +38,23 @@ class FieldOperationMobileLoginAttempt(models.Model):
 
     @api.model
     def register(self, login, ip, success):
+        login = (login or "").strip().lower()
+        ip = ip or ""
+        if success:
+            # A valid password resets the sliding window; leftover failures
+            # from earlier typos must not lock out the next attempt.
+            self.sudo().search(
+                [
+                    ("login", "=", login),
+                    ("ip", "=", ip),
+                    ("success", "=", False),
+                    ("create_date", ">=", fields.Datetime.now() - WINDOW),
+                ]
+            ).unlink()
         self.sudo().create(
             {
-                "login": (login or "").strip().lower(),
-                "ip": ip or "",
+                "login": login,
+                "ip": ip,
                 "success": success,
             }
         )

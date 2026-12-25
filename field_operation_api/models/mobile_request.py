@@ -2,6 +2,7 @@ import json
 from datetime import timedelta
 
 from odoo import api, fields, models
+from odoo.tools import SQL
 
 #: A replay older than this is not worth keeping; the offline queue retries
 #: within minutes, not weeks.
@@ -35,12 +36,32 @@ class FieldOperationMobileRequest(models.Model):
     )
 
     @api.model
-    def find_payload(self, user, request_key):
-        """The stored ``data`` payload for a replay, or None."""
-        record = self.sudo().search(
-            [("user_id", "=", user.id), ("request_key", "=", request_key)],
-            limit=1,
+    def lock_key(self, user, request_key):
+        """Serialize concurrent replays of the same ``(user, key)`` pair.
+
+        A transaction-scoped advisory lock needs no savepoint (which would
+        flush pending writes and break Odoo's read-only test cursor) and no
+        extra column: the second request waits until the first one's
+        ``remember()`` insert is committed before reading the cache.
+        """
+        self.env.cr.execute(
+            SQL(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                f"{user.id}:{request_key}",
+            )
         )
+        return True
+
+    @api.model
+    def find_payload(self, user, request_key, endpoint=None):
+        """The stored ``data`` payload for a replay, or None."""
+        domain = [
+            ("user_id", "=", user.id),
+            ("request_key", "=", request_key),
+        ]
+        if endpoint is not None:
+            domain.append(("endpoint", "=", endpoint))
+        record = self.sudo().search(domain, limit=1)
         if not record:
             return None
         try:

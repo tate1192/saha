@@ -8,6 +8,7 @@ from .common import (
     error_response,
     get_body,
     ok_response,
+    preflight_response,
     require_token,
 )
 
@@ -43,6 +44,8 @@ class FieldOperationMobileAuth(http.Controller):
         save_session=False,
     )
     def login(self, **kwargs):
+        if request.httprequest.method == "OPTIONS":
+            return preflight_response()
         body = get_body()
         login = (body.get("login") or "").strip()
         password = body.get("password") or ""
@@ -100,6 +103,8 @@ class FieldOperationMobileAuth(http.Controller):
         save_session=False,
     )
     def refresh(self, **kwargs):
+        if request.httprequest.method == "OPTIONS":
+            return preflight_response()
         body = get_body()
         token_model = request.env[TOKEN_MODEL].sudo()
         record = token_model.find_valid(body.get("refresh_token") or "", "refresh")

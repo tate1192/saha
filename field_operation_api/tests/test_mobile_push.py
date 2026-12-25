@@ -344,6 +344,18 @@ class TestFieldOperationMobilePushSend(PushCase):
         inline = self.env["field.operation.push.fcm"]._service_account()
         self.assertEqual(inline["project_id"], account["project_id"])
 
+    def test_unreadable_service_account_file_leaves_the_message_pending(self):
+        self.env["ir.config_parameter"].sudo().set_param(
+            SERVICE_ACCOUNT_PARAM, "/nonexistent/odoo-saha-fcm.json"
+        )
+        self._device()
+        message = self._queued()
+        self.assertIsNone(self.env["field.operation.push.fcm"]._service_account())
+        self.Message._cron_send()
+        message.invalidate_recordset()
+        self.assertEqual(message.state, "pending")
+        self.assertIn("not configured", message.error)
+
     def test_purge_keeps_pending_and_drops_finished_rows(self):
         pending = self._queued()
         old = self._queued()

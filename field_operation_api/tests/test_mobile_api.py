@@ -194,6 +194,16 @@ class TestFieldOperationMobileApi(MobileApiCase):
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response.json()["error"]["code"], "TOO_MANY_ATTEMPTS")
 
+    def test_successful_login_resets_failed_attempts(self):
+        attempts = self.env["field.operation.mobile.login.attempt"].sudo()
+        for _index in range(5):
+            attempts.register("worker@example.com", "127.0.0.1", False)
+        self.assertEqual(self._login("worker@example.com").status_code, 200)
+        for _index in range(4):
+            attempts.register("worker@example.com", "127.0.0.1", False)
+        # 4 leftover failures + 1 new failure must not reach the 10-failure cap.
+        self.assertEqual(self._login("worker@example.com").status_code, 200)
+
     def test_worker_only_sees_own_jobs(self):
         payload = self._get(API + "/jobs", self._token()).json()["data"]
         ids = [job["id"] for job in payload["jobs"]]
@@ -230,6 +240,20 @@ class TestFieldOperationMobileApi(MobileApiCase):
         self.job.write({"status": "done"})
         response = self._post(
             API + f"/jobs/{self.job.id}/status", {"status": "progress"}, self._token()
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["error"]["code"], "INVALID_TRANSITION")
+
+    def test_closed_job_status_reports_transition_before_conflict(self):
+        self.job.write({"status": "done"})
+        response = self.url_open(
+            API + f"/jobs/{self.job.id}/status",
+            data=json.dumps({"status": "progress"}),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + self._token(),
+                "X-Expected-Write-Date": "2000-01-01 00:00:00",
+            },
         )
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["error"]["code"], "INVALID_TRANSITION")

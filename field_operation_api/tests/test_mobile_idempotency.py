@@ -58,6 +58,31 @@ class TestFieldOperationMobileIdempotency(MobileApiCase):
         self.assertEqual(Model.find_payload(self.office, "same-key"), {"a": 2})
         self.assertEqual(Model.search_count([]), 2)
 
+    def test_request_key_is_scoped_to_the_endpoint(self):
+        Model = self.env["field.operation.mobile.request"].sudo()
+        Model.search([]).unlink()
+        Model.remember(self.worker, "shared-key", "/jobs/1", {"a": 1})
+        self.assertEqual(
+            Model.find_payload(self.worker, "shared-key", "/jobs/1"), {"a": 1}
+        )
+        self.assertIsNone(Model.find_payload(self.worker, "shared-key", "/jobs/2"))
+
+    def test_lock_key_can_be_taken_repeatedly(self):
+        Model = self.env["field.operation.mobile.request"].sudo()
+        self.assertTrue(Model.lock_key(self.worker, "queue-item-1"))
+        self.assertTrue(Model.lock_key(self.worker, "queue-item-1"))
+
+    def test_too_long_request_id_is_rejected(self):
+        response = self._post_with_headers(
+            API + f"/jobs/{self.job.id}/status",
+            {"status": "progress"},
+            self._token(),
+            {"X-Client-Request-Id": "x" * 129},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["error"]["code"], "INVALID_REQUEST_ID")
+        self.assertEqual(self.job.status, "planned")
+
     def test_purge_drops_only_old_records(self):
         Model = self.env["field.operation.mobile.request"].sudo()
         Model.search([]).unlink()
