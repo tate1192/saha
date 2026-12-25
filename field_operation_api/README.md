@@ -24,6 +24,7 @@ Foto/konum uçları henüz yok.
 | POST | `/api/mobile/v1/jobs/<id>` | beyaz listedeki iş alanlarını ve satırları kaydet |
 | POST | `/api/mobile/v1/jobs/<id>/status` | `progress` veya `done` |
 | GET | `/api/mobile/v1/meta/jobs` | kullanıcının görebildiği iş alanları; `?type=<t>` servis bloğunu da ekler |
+| GET | `/api/mobile/v1/meta/lookup` | beyaz listedeki modellerde isim araması (`model`, `q`, `limit`) |
 | POST | `/api/mobile/v1/device/push` | cihazın push hedefini (FID) kaydeder/tazeler |
 | POST | `/api/mobile/v1/device/push/unregister` | çıkışta cihazın push hedefini siler |
 
@@ -32,7 +33,10 @@ Form uçları (`GET /jobs/<id>/forms`, `GET/POST /forms/<id>`,
 `GET /meta/service-types`) `field_operation_forms_api` modülündedir; aynı
 `/api/mobile/v1` öneki ve aynı bearer token'ı kullanır.
 
-Kimlik doğrulama: `Authorization: Bearer ***
+Kimlik doğrulama: `Authorization: Bearer <access_token>` başlığı. Tarayıcı
+istemcisi için CORS kapalıdır; yalnızca `field_operation_api.cors_origins`
+parametresine eklenen origin'ler `OPTIONS` ön kontrolüne ve özel başlıklara
+(`X-Client-Request-Id`, `X-Expected-Write-Date`) izin alır.
 
 ## Push bildirimleri (FCM HTTP v1)
 
@@ -116,6 +120,12 @@ cevabını döner.
   form yazmalarında `field_operation_forms_api` aynı dekoratörü kullanır);
   okuma ve auth uçları asla önbelleğe alınmaz. Anahtar kullanıcıya bağlıdır:
   ortak cihazda bir personelin anahtarı başkasının cevabını döndürmez.
+- Aynı anahtarın eşzamanlı tekrarları, yazmadan önce
+  `INSERT ... ON CONFLICT DO NOTHING` ile atomik olarak rezerve edilir; bekleyen
+  istek kazanan commit ettikten sonra önbelleği (gerekirse taze bağlantıdan,
+  çünkü istenin REPEATABLE READ snapshot'ı commit'i görmez) okur. Anahtar
+  `UNIQUE(user_id, request_key)` ile tekildir; 128 karakterden uzun anahtarlar
+  400 döner.
 - Kayıtlar günlük `ir.cron` ile 30 günde bir temizlenir
   (`field.operation.mobile.request.purge()`).
 
@@ -152,11 +162,12 @@ döndürmez). Müşteri fiyatı saha personeline göstermek isterse Odoo'da o
 kullanıcıya yetkiyi verir; API kodu değişmez, `sudo` ile grup atlanmaz.
 
 Durum (`status`), referans ve iş bağlantısı genel kaydetme ucundan yazılamaz;
-durum yalnızca `complete` ucuyla `new → completed` olarak ilerler. Formu kapatmak
-(`done`) ve iptal ofis yetkisidir.
+durum yalnızca `POST /jobs/<id>/status` ucuyla `progress` veya `done` olarak
+ilerler. `done`/`cancel` kapanmış iş sayılır; iptal (`cancel`) ofis yetkisidir.
 
 ## Sıradaki adım
 
 Foto/ek yükleme (`/media`), konum (`/gps/ping`) ve hizmet tipi satırlarının
-(pest/disinfect/grease_duct) uçtan uca testi. İstemcinin `write_date`'i saklayıp
-`X-Expected-Write-Date` göndermesi de ayrı bir mobil PR.
+(pest/disinfect/grease_duct) uçtan uca testi. `X-Expected-Write-Date` sunucu
+tarafında hazırdır; istemcinin `write_date`'i saklayıp göndermesi mobil
+uygulamada ayrı bir iştir.

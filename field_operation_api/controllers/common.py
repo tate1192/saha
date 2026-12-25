@@ -11,6 +11,11 @@ REQUEST_MODEL = "field.operation.mobile.request"
 REQUEST_ID_HEADER = "X-Client-Request-Id"
 WRITE_DATE_HEADER = "X-Expected-Write-Date"
 MAX_REQUEST_KEY_LEN = 128
+CORS_ALLOW_HEADERS = (
+    "Authorization, Content-Type, X-Client-Request-Id, X-Expected-Write-Date"
+)
+CORS_ALLOW_METHODS = "GET, POST, OPTIONS"
+CORS_MAX_AGE = 86400
 
 
 def get_body():
@@ -40,9 +45,24 @@ def _cors_headers():
     return [
         ("Access-Control-Allow-Origin", origin),
         ("Vary", "Origin"),
-        ("Access-Control-Allow-Headers", "Authorization, Content-Type"),
-        ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"),
+        ("Access-Control-Allow-Headers", CORS_ALLOW_HEADERS),
+        ("Access-Control-Allow-Methods", CORS_ALLOW_METHODS),
     ]
+
+
+def preflight_response():
+    """Answer a browser CORS preflight on every ``/api/mobile/v1`` route.
+
+    Odoo only short-circuits OPTIONS when the route declares a static ``cors``
+    value, which cannot express this module's dynamic origin whitelist. Odoo
+    adds OPTIONS to each route's methods automatically, so every API route
+    delegates preflights here before authentication.
+    """
+    response = request.make_response("", status=204)
+    for name, value in _cors_headers():
+        response.headers[name] = value
+    response.headers["Access-Control-Max-Age"] = str(CORS_MAX_AGE)
+    return response
 
 
 def json_response(payload, status=200):
@@ -65,9 +85,7 @@ def ok_response(data):
 
 def client_request_id():
     """The offline queue's idempotency key; empty for an online write."""
-    return (request.httprequest.headers.get(REQUEST_ID_HEADER) or "").strip()[
-        :MAX_REQUEST_KEY_LEN
-    ]
+    return (request.httprequest.headers.get(REQUEST_ID_HEADER) or "").strip()
 
 
 def _ok_data(response):
@@ -101,14 +119,26 @@ def idempotent(fn):
         user = kwargs.get("user")
         if not key or user is None:
             return fn(*args, **kwargs)
+        if len(key) > MAX_REQUEST_KEY_LEN:
+            return error_response(
+                "INVALID_REQUEST_ID", "İstek kimliği çok uzun.", status=400
+            )
         model = request.env[REQUEST_MODEL].sudo()
-        cached = model.find_payload(user, key)
-        if cached is not None:
-            return ok_response(cached)
+        # Reserve the key before running the write. A concurrent replay's
+        # claim() waits until the winner commits, then needs a fresh connection
+        # if its REPEATABLE READ snapshot predates that commit. The ORM read
+        # still comes first for Odoo's single-transaction test mode.
+        endpoint = request.httprequest.path
+        if not model.claim(user, key, endpoint):
+            cached = model.find_payload(user, key)
+            if cached is None:
+                cached = model.find_payload_fresh(user, key)
+            if cached is not None:
+                return ok_response(cached)
         response = fn(*args, **kwargs)
         data = _ok_data(response)
         if data is not None:
-            model.remember(user, key, request.httprequest.path, data)
+            model.remember(user, key, endpoint, data)
         return response
 
     return wrapper
@@ -200,6 +230,8 @@ def require_token(fn):
 
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
+        if request.httprequest.method == "OPTIONS":
+            return preflight_response()
         raw = bearer_token()
         record = request.env[TOKEN_MODEL].sudo().find_valid(raw)
         if not record:

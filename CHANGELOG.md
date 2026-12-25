@@ -13,7 +13,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 |---|---|---|---|
 | `field_operation` | `19.0.2.9.2` | AGPL-3 | Field Operation |
 | `field_operation_agreement` | `19.0.1.2.0` | AGPL-3 | Field Operation Agreement |
-| `field_operation_api` | `19.0.3.1.0` | AGPL-3 | Field Operation API |
+| `field_operation_api` | `19.0.3.1.1` | AGPL-3 | Field Operation API |
 | `field_operation_attendance` | `19.0.1.1.0` | AGPL-3 | Field Operation Attendance Report |
 | `field_operation_contract` | `19.0.1.4.0` | AGPL-3 | Field Operation Contract Management |
 | `field_operation_contract_repeat` | `19.0.2.0.0` | AGPL-3 | Field Operation Contract Repeat Wizard |
@@ -48,6 +48,30 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_api: 19.0.3.1.1] — 2026-12-25 — #142
+
+### Mobil API CORS, idempotency ve test dayanıklılığı
+
+- **CORS:** Tarayıcı `OPTIONS` ön kontrolleri artık tüm `/api/mobile/v1`
+  uçlarında (form API'si dahil) kimlik doğrulamasından önce yanıtlanıyor;
+  `Access-Control-Allow-Headers` listesine `X-Client-Request-Id` ve
+  `X-Expected-Write-Date` eklendi. Origin whitelist'i değişmedi.
+- **Idempotency:** Aynı `X-Client-Request-Id` için eşzamanlı tekrarlar yazmadan
+  önce `INSERT ... ON CONFLICT DO NOTHING` ile atomik rezervasyon alıyor;
+  bekleyen istek kazananın commit'ini (REPEATABLE READ snapshot'ını aşmak için
+  gerekirse taze bağlantıdan) okuyup yazmayı tekrar çalıştırmıyor. 128
+  karakterden uzun anahtarlar 400 ile reddediliyor; lookup ve
+  `UNIQUE(user_id, request_key)` tutarlı.
+- **Diğer:** Başarılı login aynı penceredeki hata sayacını sıfırlıyor; kapalı
+  işte `INVALID_TRANSITION` çakışma kontrolünden önce dönüyor; okunamayan FCM
+  service account dosyası cron'u çökertmiyor.
+- **Testler:** `tests/test_job_schema.py` servis eklentileri kurulu değilse ilgili
+  kontrolleri atlıyor, böylece `-i field_operation_api` tek başına kurulumda da
+  testler geçiyor. CORS, idempotency ve login sayacı için yeni regression
+  testleri eklendi.
+- **Doküman:** README'deki eski form durum metni, kesik auth başlığı ve eksik
+  `/meta/lookup` satırı düzeltildi.
 
 ## [field_operation_api: 19.0.3.1.0 · field_operation_forms_api: 19.0.1.3.0] — 2026-12-25 — #141
 

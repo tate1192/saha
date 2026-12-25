@@ -1,6 +1,6 @@
 {
     "name": "Field Operation API",
-    "version": "19.0.3.1.0",
+    "version": "19.0.3.1.1",
     "category": "Services/Field Service",
     "summary": "Mobile API for the field operation app",
     "author": "Softteknik Bilişim",

@@ -238,17 +238,18 @@ class FieldOperationMobileJobs(http.Controller):
             return error_response("NOT_FOUND", "İş kaydı bulunamadı.", status=404)
         if not operation.has_access("read"):
             return error_response("FORBIDDEN", "Bu işe erişim yok.", status=403)
-        conflict = conflict_error(operation, "İş", lambda: _brief(operation), body=body)
-        if conflict:
-            return conflict
         # A closed job is history: say so before the write rule turns it into a
-        # bare 403, which reads like a permissions bug.
+        # bare 403, which reads like a permissions bug. Check it before the
+        # version so a stale client gets the transition error, not CONFLICT.
         if operation.status in ("done", "cancel"):
             return error_response(
                 "INVALID_TRANSITION",
                 "Kapanmış iş mobil uygulamadan değiştirilemez.",
                 status=409,
             )
+        conflict = conflict_error(operation, "İş", lambda: _brief(operation), body=body)
+        if conflict:
+            return conflict
         if not operation.has_access("write"):
             return error_response("FORBIDDEN", "Bu işe erişim yok.", status=403)
         if operation.status == target:

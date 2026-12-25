@@ -11,14 +11,31 @@ class TestFieldOperationMobileJobSchema(MobileApiCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        type_selection = dict(
+            cls.env["field.operation.type"]._fields["type"].selection or []
+        )
+        cls.has_pest = (
+            "field.operation.pesticide" in cls.env and "pest" in type_selection
+        )
+        cls.has_grease = (
+            "field.operation.grease.duct" in cls.env and "grease_duct" in type_selection
+        )
+        cls.has_machine = "alarm_number" in cls.env["field.operation"]._fields
         cls.pest_type = cls.env["field.operation.type"].create(
-            {"name": "Pest Control Test", "type": "pest"}
+            {"name": "Pest Control Test", "type": "pest" if cls.has_pest else "general"}
         )
         cls.grease_type = cls.env["field.operation.type"].create(
-            {"name": "Grease Duct Test", "type": "grease_duct"}
+            {
+                "name": "Grease Duct Test",
+                "type": "grease_duct" if cls.has_grease else "general",
+            }
         )
-        cls.product = cls.env["product.product"].create(
-            {"name": "Biyosidal Test", "type": "consu"}
+        cls.product = (
+            cls.env["product.product"].create(
+                {"name": "Biyosidal Test", "type": "consu"}
+            )
+            if "product.product" in cls.env
+            else None
         )
         cls.pest_job = cls.env["field.operation"].create(
             {
@@ -52,33 +69,51 @@ class TestFieldOperationMobileJobSchema(MobileApiCase):
             headers["X-Client-Request-Id"] = request_id
         return headers
 
+    def _require_pest_lines(self):
+        if not (self.has_pest and self.product):
+            self.skipTest("field_operation_pest / product kurulu değil")
+
     def test_job_detail_schema_follows_the_service_type(self):
         response = self._get(API + f"/jobs/{self.pest_job.id}", self._token())
         payload = response.json()["data"]
         names = [field["name"] for field in payload["fields"]]
-        self.assertEqual(payload["service_type"], "pest")
-        self.assertIn("hygiene", names)
-        self.assertIn("application_method", names)
-        self.assertNotIn("grease_access_status", names)
-        # Machine fields are not tied to a type: the addon is installed here.
-        self.assertIn("machine_fault", names)
-        self.assertIn("hygiene", payload["values"])
-        self.assertFalse(payload["values"]["hygiene"])
         self.assertEqual(
-            [block["field"] for block in payload["lines"]], ["pesticide_ids"]
+            payload["service_type"], "pest" if self.has_pest else "general"
         )
-        line_block = payload["lines"][0]
-        self.assertIn("product_id", [spec["name"] for spec in line_block["fields"]])
+        self.assertNotIn("grease_access_status", names)
+        # Missing addons drop their fields through fields_get; installed ones
+        # add the type-gated block (and machine fields have no type gate).
+        if self.has_pest:
+            self.assertIn("hygiene", names)
+            self.assertIn("application_method", names)
+            self.assertIn("hygiene", payload["values"])
+            self.assertFalse(payload["values"]["hygiene"])
+            self.assertEqual(
+                [block["field"] for block in payload["lines"]], ["pesticide_ids"]
+            )
+            self.assertIn(
+                "product_id",
+                [spec["name"] for spec in payload["lines"][0]["fields"]],
+            )
+        else:
+            self.assertNotIn("hygiene", names)
+            self.assertEqual(payload["lines"], [])
+        if self.has_machine:
+            self.assertIn("machine_fault", names)
 
         other = self._get(API + f"/jobs/{self.grease_job.id}", self._token()).json()[
             "data"
         ]
         other_names = [field["name"] for field in other["fields"]]
-        self.assertIn("grease_access_status", other_names)
         self.assertNotIn("hygiene", other_names)
-        self.assertEqual(
-            [block["field"] for block in other["lines"]], ["grease_duct_ids"]
-        )
+        if self.has_grease:
+            self.assertIn("grease_access_status", other_names)
+            self.assertEqual(
+                [block["field"] for block in other["lines"]], ["grease_duct_ids"]
+            )
+        else:
+            self.assertNotIn("grease_access_status", other_names)
+            self.assertEqual(other["lines"], [])
 
     def test_job_without_service_type_has_no_extension_block(self):
         payload = self._get(API + f"/jobs/{self.job.id}", self._token()).json()["data"]
@@ -91,13 +126,18 @@ class TestFieldOperationMobileJobSchema(MobileApiCase):
     def test_meta_jobs_type_block(self):
         payload = self._get(API + "/meta/jobs?type=pest", self._token()).json()["data"]
         names = [field["name"] for field in payload["fields"]]
-        self.assertIn("hygiene", names)
-        self.assertEqual(payload["lines"][0]["field"], "pesticide_ids")
-        self.assertIn(
-            "product_id", [spec["name"] for spec in payload["lines"][0]["fields"]]
-        )
+        if self.has_pest:
+            self.assertIn("hygiene", names)
+            self.assertEqual(payload["lines"][0]["field"], "pesticide_ids")
+            self.assertIn(
+                "product_id", [spec["name"] for spec in payload["lines"][0]["fields"]]
+            )
+        else:
+            self.assertNotIn("hygiene", names)
+            self.assertEqual(payload["lines"], [])
 
     def test_worker_fills_pest_fields_and_pesticide_lines(self):
+        self._require_pest_lines()
         token = self._token()
         saved = self._post(
             API + f"/jobs/{self.pest_job.id}",
@@ -139,6 +179,7 @@ class TestFieldOperationMobileJobSchema(MobileApiCase):
         self.assertEqual(data["lines"][0]["records"][0]["product_qty"], 2.5)
 
     def test_worker_updates_existing_pesticide_line_in_place(self):
+        self._require_pest_lines()
         line = self.env["field.operation.pesticide"].create(
             {
                 "operation_id": self.pest_job.id,
@@ -187,6 +228,8 @@ class TestFieldOperationMobileJobSchema(MobileApiCase):
         self.assertFalse(self.job.signed)
 
     def test_machine_fields_are_visible_and_writable_when_installed(self):
+        if not self.has_machine:
+            self.skipTest("field_operation_machine kurulu değil")
         detail = self._get(API + f"/jobs/{self.job.id}", self._token()).json()["data"]
         names = [field["name"] for field in detail["fields"]]
         self.assertIn("alarm_number", names)
@@ -249,6 +292,7 @@ class TestFieldOperationMobileJobSchema(MobileApiCase):
         self.assertEqual(accepted.status_code, 200)
 
     def test_line_create_is_idempotent_with_client_request_id(self):
+        self._require_pest_lines()
         token = self._token()
         body = {
             "lines": [
