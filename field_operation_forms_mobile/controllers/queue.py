@@ -5,7 +5,7 @@ to know which operation it is visiting first. A form-only crew never picks a
 job, so this module exposes the same forms as a flat, worker-scoped queue.
 
 Form reading, saving, signing and completing live in this module's
-``forms`` controller (moved out of ``field_operation_mobile_api``, which no
+``forms`` controller (moved out of ``field_operation_api``, which no
 longer depends on ``field_operation_forms``); they share the same prefix and
 the same bearer token as the rest of the mobile API.
 """
@@ -13,7 +13,7 @@ the same bearer token as the rest of the mobile API.
 from odoo import fields, http
 from odoo.http import request
 
-from odoo.addons.field_operation_mobile_api.controllers.common import (
+from odoo.addons.field_operation_api.controllers.common import (
     API_PREFIX,
     access_error,
     error_response,

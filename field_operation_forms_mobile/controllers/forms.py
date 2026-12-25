@@ -5,7 +5,7 @@ from odoo import fields, http
 from odoo.exceptions import AccessError
 from odoo.http import request
 
-from odoo.addons.field_operation_mobile_api.controllers.common import (
+from odoo.addons.field_operation_api.controllers.common import (
     API_PREFIX,
     access_error,
     conflict_error,
@@ -15,10 +15,10 @@ from odoo.addons.field_operation_mobile_api.controllers.common import (
     ok_response,
     require_token,
 )
-from odoo.addons.field_operation_mobile_api.schema import field_schema as _field_schema
-from odoo.addons.field_operation_mobile_api.schema import schema_type
-from odoo.addons.field_operation_mobile_api.schema import shape as _shape
-from odoo.addons.field_operation_mobile_api.schema import writable as _writable
+from odoo.addons.field_operation_api.schema import field_schema as _field_schema
+from odoo.addons.field_operation_api.schema import schema_type
+from odoo.addons.field_operation_api.schema import shape as _shape
+from odoo.addons.field_operation_api.schema import writable as _writable
 
 from ..schema import (
     FORM_FIELDS,

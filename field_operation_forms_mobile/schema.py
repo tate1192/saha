@@ -1,7 +1,7 @@
 """Form whitelists for the mobile API.
 
 The generic helpers (``field_schema``, ``shape``, ``writable``) stay in
-``field_operation_mobile_api.schema``; what is specific to forms lives here so
+``field_operation_api.schema``; what is specific to forms lives here so
 the base API does not have to know that ``field_operation_forms`` exists.
 """
 

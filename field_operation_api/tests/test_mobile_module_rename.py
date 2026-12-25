@@ -1,31 +1,32 @@
-"""Tests for the field_operation_mobile → field_operation_mobile_api carry-over.
+"""Tests for the legacy-name carry-over into field_operation_api.
 
 The pre_init_hook is the migration path for databases that installed the API
-module under its old technical name (#117). These tests stage the two
-situations the old name can appear in and pin that only the API installation
-is migrated.
+module under an older technical name: ``field_operation_mobile`` (pre-#117) or
+``field_operation_mobile_api``. These tests stage the situations an old name
+can appear in and pin that only an API installation is migrated.
 """
 
 from odoo.tests import TransactionCase, tagged
 
-from ..hooks import NEW_MODULE, OLD_MODULE, pre_init_hook
+from ..hooks import NEW_MODULE, pre_init_hook
 
 
 @tagged("post_install", "-at_install")
 class TestMobileModuleRename(TransactionCase):
-    def _insert_old_module(self):
+    def _insert_old_module(self, old):
         self.env.cr.execute(
             """
             INSERT INTO ir_module_module (name, state, latest_version, author)
             VALUES (%s, 'installed', '19.0.1.3.0', 'Softteknik')
             RETURNING id
             """,
-            (OLD_MODULE,),
+            (old,),
         )
         return self.env.cr.fetchone()[0]
 
-    def test_01_api_installation_moves_to_the_new_name(self):
-        old_id = self._insert_old_module()
+    def _stage_installed_api(self, old):
+        """Own the push cron under ``old`` and make base depend on it."""
+        old_id = self._insert_old_module(old)
         # The API installation owned the cron xmlid; file the existing one
         # under the old module name to stage the pre-rename database state.
         self.env.cr.execute(
@@ -36,7 +37,7 @@ class TestMobileModuleRename(TransactionCase):
                AND model = 'ir.cron'
                AND name = 'ir_cron_push_send'
             """,
-            (OLD_MODULE, NEW_MODULE),
+            (old, NEW_MODULE),
         )
         base_id = self.env["ir.module.module"].search([("name", "=", "base")]).id
         self.env.cr.execute(
@@ -44,33 +45,30 @@ class TestMobileModuleRename(TransactionCase):
             INSERT INTO ir_module_module_dependency (module_id, name)
             VALUES (%s, %s)
             """,
-            (base_id, OLD_MODULE),
+            (base_id, old),
         )
         # update_list files every module row under base.module_<name>.
         self.env["ir.model.data"].create(
             {
                 "module": "base",
-                "name": f"module_{OLD_MODULE}",
+                "name": f"module_{old}",
                 "model": "ir.module.module",
                 "res_id": old_id,
                 "noupdate": True,
             }
         )
+        return old_id, base_id
 
-        pre_init_hook(self.env)
-        self.env.invalidate_all()
-
+    def _assert_migrated(self, old, old_id, base_id):
         # 1. the stale registration is gone
-        self.assertFalse(
-            self.env["ir.module.module"].search([("name", "=", OLD_MODULE)])
-        )
+        self.assertFalse(self.env["ir.module.module"].search([("name", "=", old)]))
         self.assertFalse(self.env["ir.module.module"].browse(old_id).exists())
         self.assertFalse(
             self.env["ir.model.data"].search_count(
                 [
                     ("module", "=", "base"),
                     ("model", "=", "ir.module.module"),
-                    ("name", "=", f"module_{OLD_MODULE}"),
+                    ("name", "=", f"module_{old}"),
                 ]
             )
         )
@@ -83,7 +81,7 @@ class TestMobileModuleRename(TransactionCase):
         # 3. dependents' dependency rows point at the new name
         self.assertFalse(
             self.env["ir.module.module.dependency"].search_count(
-                [("module_id", "=", base_id), ("name", "=", OLD_MODULE)]
+                [("module_id", "=", base_id), ("name", "=", old)]
             )
         )
         self.assertEqual(
@@ -93,14 +91,29 @@ class TestMobileModuleRename(TransactionCase):
             1,
         )
 
-    def test_02_pwa_installation_is_left_alone(self):
+    def test_01_pre_117_name_moves_to_the_new_name(self):
+        old = "field_operation_mobile"
+        old_id, base_id = self._stage_installed_api(old)
+        pre_init_hook(self.env)
+        self.env.invalidate_all()
+        self._assert_migrated(old, old_id, base_id)
+
+    def test_02_previous_name_moves_to_the_new_name(self):
+        old = "field_operation_mobile_api"
+        old_id, base_id = self._stage_installed_api(old)
+        pre_init_hook(self.env)
+        self.env.invalidate_all()
+        self._assert_migrated(old, old_id, base_id)
+
+    def test_03_pwa_installation_is_left_alone(self):
         # The /saha PWA module from the saha-mobil repo keeps the old name; a
         # database where that module owns it has none of the API xmlids.
-        old_id = self._insert_old_module()
+        old = "field_operation_mobile"
+        old_id = self._insert_old_module(old)
         menu = self.env.ref("base.menu_administration")
         self.env["ir.model.data"].create(
             {
-                "module": OLD_MODULE,
+                "module": old,
                 "name": "pwa_menu_root",
                 "model": "ir.ui.menu",
                 "res_id": menu.id,
@@ -109,7 +122,7 @@ class TestMobileModuleRename(TransactionCase):
         self.env["ir.model.data"].create(
             {
                 "module": "base",
-                "name": f"module_{OLD_MODULE}",
+                "name": f"module_{old}",
                 "model": "ir.module.module",
                 "res_id": old_id,
                 "noupdate": True,
@@ -122,7 +135,7 @@ class TestMobileModuleRename(TransactionCase):
         self.assertTrue(self.env["ir.module.module"].browse(old_id).exists())
         self.assertEqual(
             self.env["ir.model.data"].search_count(
-                [("module", "=", OLD_MODULE), ("name", "=", "pwa_menu_root")]
+                [("module", "=", old), ("name", "=", "pwa_menu_root")]
             ),
             1,
         )
@@ -131,8 +144,18 @@ class TestMobileModuleRename(TransactionCase):
                 [
                     ("module", "=", "base"),
                     ("model", "=", "ir.module.module"),
-                    ("name", "=", f"module_{OLD_MODULE}"),
+                    ("name", "=", f"module_{old}"),
                 ]
             ),
             1,
         )
+
+    def test_04_cors_parameter_follows_the_new_name(self):
+        ICP = self.env["ir.config_parameter"].sudo()
+        ICP.set_param("field_operation_mobile_api.cors_origins", "https://a.example")
+        pre_init_hook(self.env)
+        self.env.invalidate_all()
+        self.assertEqual(
+            ICP.get_param("field_operation_api.cors_origins"), "https://a.example"
+        )
+        self.assertFalse(ICP.get_param("field_operation_mobile_api.cors_origins"))

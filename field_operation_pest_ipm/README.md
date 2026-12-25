@@ -153,7 +153,7 @@ bileşeniyle eklenecektir.
 - QR kodu istasyon referansını taşır (`IPM-STATION:<referans>`); mobil okutma
   akışı bu modülün kapsamında değildir.
 - Zararlı türü alt kırılımı iki seviyeyle sınırlıdır; `forms_pest` ve
-  `field_operation_mobile_api` gibi kardeş modüller hiyerarşiyi görmez (alanlar
+  `field_operation_api` gibi kardeş modüller hiyerarşiyi görmez (alanlar
   yalnız IPM kuruluyken vardır).
 - IPM menüleri ve ekranları `service_group_all` (Head Office) grubuna açıktır;
   saha çalışanı (`service_group_worker`) IPM modellerine ACL üzerinden erişemez.
