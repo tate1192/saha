@@ -3,7 +3,7 @@
 > **"Günün Rotaları"** — ofis/dispeçer için tek ekranlık harita panosu: günün tüm
 > ekiplerinin rotaları, her takım kendi renginde, sağ panelde filtreler, canlı
 > konumlar. Odoo 19 · AGPL-3 · Softteknik Bilişim
-> Modül: `apps/saha/field_operation_geolocation_board` · `19.0.1.6.1`
+> Modül: `apps/saha/field_operation_geolocation_board` · `19.0.1.7.0`
 
 Bu modül `field_operation_geolocation`'ın üzerine **opsiyonel** bir köprü modüldür.
 Pano istenmeyen veritabanlarına kendiliğinden kurulmasın diye `auto_install=False`
@@ -22,7 +22,10 @@ kurulum sırasında otomatik gelir. Mevcut planlama sihirbazını değiştirmez;
   telefon ve **İşi Aç** / **Yol Tarifi** butonları. GPS tamamen manueldir; konum
   yalnızca saha çalışanı takibi başlattığında ve son ping tazeyken gösterilir.
 - **Sağ panel:** takım listesi (renk, durak/konumsuz sayısı, km, son görülme),
-  arama (Türkçe İ/I/ı, ş, ğ, ü, ö, ç duyarsız), **Sadece canlı / Rota kaydedilmemiş /
+  arama  — aynı adreste birden fazla iş varsa haritada tek pin (üstünde iş sayısı rozeti,
+  popup'ta o adresteki işlerin listesi); listede satırdaki liste ikonu takımın
+  duraklarını açar (numara, iş no, saat, tamamlandı) — (Türkçe İ/I/ı, ş, ğ, ü, ö, ç duyarsız),
+  **Sadece canlı / Rota kaydedilmemiş /
   Konumsuz / Boş takımlar** filtreleri, göz (haritada göster; konumu olmayan takımda
   uyarı verir), kalem (planı aç), tümünü seç (görünür listeyi seçer)/temizle ve solo
   mod (boş takımda haritayı boşaltmaz). O gün

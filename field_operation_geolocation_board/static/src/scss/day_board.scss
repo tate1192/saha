@@ -538,7 +538,112 @@
     box-shadow: none;
 }
 
+.o_board_stack_count {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 8px;
+    background: #111827;
+    border: 1px solid #fff;
+    color: #fff;
+    font-size: 9px;
+    font-style: normal;
+    line-height: 15px;
+    text-align: center;
+}
+
+.o_board_team_stops {
+    padding: 4px 10px 8px 32px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.o_board_team_stop {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0;
+    font-size: 11px;
+    cursor: pointer;
+
+    &:hover .o_board_team_stop_label {
+        text-decoration: underline;
+    }
+}
+
+.o_board_team_stop_seq {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+}
+
+.o_board_team_stop_label {
+    color: #374151;
+    font-weight: 600;
+}
+
+.o_board_team_stop_meta {
+    margin-left: auto;
+    color: #6b7280;
+}
+
+.o_board_team_stop_done .o_board_team_stop_label {
+    color: #6b7280;
+    font-weight: 400;
+}
+
+.o_board_stack_list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.o_board_stack_row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+}
+
+.o_board_stack_seq {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.o_board_stack_main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+
+    b {
+        font-weight: 600;
+    }
+
+    span {
+        color: #6b7280;
+    }
+}
+
 .o_board_stop_pin {
+    position: relative;
     width: 26px;
     height: 26px;
     border-radius: 50%;

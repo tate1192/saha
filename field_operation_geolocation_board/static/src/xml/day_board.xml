@@ -115,8 +115,8 @@
                     </div>
 
                     <div class="o_board_team_list">
-                        <div t-foreach="filteredTeams" t-as="team" t-key="team.id"
-                             class="o_board_team"
+                        <t t-foreach="filteredTeams" t-as="team" t-key="team.id">
+                        <div class="o_board_team"
                              t-att-class="{'o_board_team_selected': isSelected(team.id), 'o_board_team_solo': state.soloId === team.id}"
                              t-on-click="() => this.toggleSolo(team.id)">
                             <span class="o_board_team_bar" t-att-style="'background:' + team.color"/>
@@ -138,6 +138,9 @@
                             </div>
                             <span t-if="team.stops_missing" class="o_board_badge_missing" t-out="team.stops_missing + ' ' + labels.missingShort"/>
                             <div class="o_board_team_actions">
+                                <button class="btn btn-sm o_board_icon" t-att-title="labels.stops" t-att-aria-label="labels.stops" t-on-click.stop="() => this.toggleStops(team.id)">
+                                    <i class="fa fa-list-ul"/>
+                                </button>
                                 <button class="btn btn-sm o_board_icon" t-att-title="labels.showOnMap" t-att-aria-label="labels.showOnMap" t-on-click.stop="() => this.fitTeam(team.id)">
                                     <i class="fa fa-eye"/>
                                 </button>
@@ -146,6 +149,16 @@
                                 </button>
                             </div>
                         </div>
+                        <div t-if="state.expandedTeamId === team.id" class="o_board_team_stops">
+                            <div t-foreach="team.stops" t-as="stop" t-key="stop.operation_id"
+                                 class="o_board_team_stop" t-att-class="{'o_board_team_stop_done': stop.done}"
+                                 t-on-click.stop="() => this.openOperation(stop.operation_id)">
+                                <span class="o_board_team_stop_seq" t-att-style="'background:' + team.color" t-out="stop.seq"/>
+                                <span class="o_board_team_stop_label" t-out="stop.label"/>
+                                <span class="o_board_team_stop_meta" t-out="[stop.time, stop.done ? labels.done : ''].filter(Boolean).join(' · ')"/>
+                            </div>
+                        </div>
+                        </t>
                         <div t-if="!filteredTeams.length" class="o_board_sidebar_empty" t-out="labels.noTeams"/>
                     </div>
 
