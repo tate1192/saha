@@ -13,6 +13,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 |---|---|---|---|
 | `field_operation` | `19.0.2.9.2` | AGPL-3 | Field Operation |
 | `field_operation_agreement` | `19.0.1.2.0` | AGPL-3 | Field Operation Agreement |
+| `field_operation_api` | `19.0.3.0.0` | AGPL-3 | Field Operation API |
 | `field_operation_attendance` | `19.0.1.1.0` | AGPL-3 | Field Operation Attendance Report |
 | `field_operation_contract` | `19.0.1.4.0` | AGPL-3 | Field Operation Contract Management |
 | `field_operation_contract_repeat` | `19.0.2.0.0` | AGPL-3 | Field Operation Contract Repeat Wizard |
@@ -34,7 +35,6 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_invoice` | `19.0.1.0.1` | AGPL-3 | Field Operation Invoice |
 | `field_operation_machine` | `19.0.1.2.0` | AGPL-3 | Field Operation Machine |
 | `field_operation_map` | `19.0.1.1.0` | AGPL-3 | Field Operation Map |
-| `field_operation_mobile_api` | `19.0.2.0.0` | AGPL-3 | Field Operation Mobile API |
 | `field_operation_mobile_demo` | `19.0.1.0.0` | AGPL-3 | Field Operation Mobile Demo |
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
@@ -48,6 +48,23 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_api: 19.0.3.0.0] — 2026-12-25 — #139
+
+### Modül adı `field_operation_mobile_api` → `field_operation_api`
+
+- **Rename:** klasör + manifest `name` ("Field Operation API"), sürüm
+  19.0.3.0.0. İç referanslar, `field_operation_mobile_demo` ve
+  `field_operation_forms_mobile` depends/importları, CI `MODULES` listesi ve
+  README'ler yeni ada geçti. Uçların yolu değişmedi (`/api/mobile/v1`).
+- **Kurulu DB'ler:** `hooks.py` iki eski adı da devralır:
+  `field_operation_mobile` (saha-mobil PWA modülü bu adı kullanmaya devam eder,
+  ona dokunulmaz) ve `field_operation_mobile_api`. `-i field_operation_api`
+  modül satırını, XMLID'leri, bağımlılık satırlarını ve
+  `cors_origins` sistem parametresini yeni ada taşır; yeniden kurulum yok.
+- **Testler:** iki eski ad için taşıma, PWA dokunulmazlığı ve CORS parametresi
+  testi eklendi. Yerel Odoo 19: 73 test, 0 hata + eski adlı DB'de `-i` ve
+  ardından `-u field_operation_forms_mobile` uçtan uca doğrulandı.
 
 ## [field_operation_mobile_api: 19.0.2.0.0 · field_operation_forms_mobile: 19.0.1.1.0] — 2026-12-25 — #138
 
