@@ -434,15 +434,18 @@ class TestFieldOperation(TransactionCase):
         self.assertEqual(operation.contact_id, first)
 
     def test_16_contact_under_delivery_address_is_found(self):
-        """A contact nested under a delivery address is found as well."""
+        """A contact nested under a delivery address is found at any depth."""
         company = self.env["res.partner"].create(
             {"name": "Nested Contact Company", "is_company": True}
         )
         address = self.env["res.partner"].create(
             {"name": "Depo 2", "parent_id": company.id, "type": "delivery"}
         )
+        sub_address = self.env["res.partner"].create(
+            {"name": "Depo 2B", "parent_id": address.id, "type": "delivery"}
+        )
         nested = self.env["res.partner"].create(
-            {"name": "Veli Bey", "parent_id": address.id, "type": "contact"}
+            {"name": "Veli Bey", "parent_id": sub_address.id, "type": "contact"}
         )
         operation = self.env["field.operation"].create(
             {
@@ -453,10 +456,38 @@ class TestFieldOperation(TransactionCase):
         )
         self.assertEqual(operation.contact_id, nested)
 
-    def test_17_contact_domain_follows_nested_contacts(self):
-        """The contact field must offer nested contacts, not every company."""
+    def _contact_domain(self, partner):
+        """The ``contact_id`` domain of the form view evaluated for a partner."""
         view = self.env["field.operation"].get_view(view_type="form")
         arch = etree.fromstring(view["arch"])
-        domain = arch.xpath("//field[@name='contact_id']")[0].get("domain")
-        self.assertIn("child_of", domain)
-        self.assertNotIn("False", domain)
+        raw = arch.xpath("//field[@name='contact_id']")[0].get("domain")
+        return safe_eval(raw, {"partner_id": partner.id if partner else False})
+
+    def test_17_contact_domain_offers_what_the_compute_picks(self):
+        """The selector offers the contacts the compute may pick, and no more.
+
+        A company customer gets its contact children (direct or nested), not
+        the company nor its delivery addresses; a person customer gets itself
+        as a choice; with no customer the list is empty.
+        """
+        Partner = self.env["res.partner"]
+        company = Partner.create({"name": "Domain Contact Company", "is_company": True})
+        address = Partner.create(
+            {"name": "Depo 3", "parent_id": company.id, "type": "delivery"}
+        )
+        direct = Partner.create(
+            {"name": "Ali Bey", "parent_id": company.id, "type": "contact"}
+        )
+        nested = Partner.create(
+            {"name": "Zeynep Hanim", "parent_id": address.id, "type": "contact"}
+        )
+
+        offered = Partner.search(self._contact_domain(company))
+        self.assertIn(direct, offered)
+        self.assertIn(nested, offered)
+        self.assertNotIn(company, offered)
+        self.assertNotIn(address, offered)
+
+        person = Partner.create({"name": "Ayse Hanim"})
+        self.assertIn(person, Partner.search(self._contact_domain(person)))
+        self.assertFalse(Partner.search(self._contact_domain(False)))

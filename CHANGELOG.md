@@ -63,13 +63,20 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
   eşleşmiyor, boş aramada ilk 8 sonucu da `parent_id = False` dalından rastgele
   firmalar dolduruyordu.
 - **Düzeltme:** kontak araması `_service_contact()` helper'ına alındı: önce servis
-  adresinin, sonra müşterinin `child_ids` içindeki `type = contact` ve firma olmayan
-  çocuklar (id sırasıyla ilk), yoksa kişi müşteride kendisi; firma asla kontak olmaz.
-  View domaini `['|', ('parent_id', '=', partner_id), ('parent_id', 'child_of',
-  partner_id)]` oldu — kendi firma dalı yerine müşterinin tüm alt ağacı gelir.
+  adresinin, sonra müşterinin `child_of` alt ağacındaki `type = contact` ve firma
+  olmayan kişiler (id sırasıyla ilk); yoksa kişi müşteride kendisi, firma asla
+  kontak olmaz. View domaini `[('is_company', '=', False), ('type', '=', 'contact'),
+  '|', ('id', '=', partner_id), ('parent_id', 'child_of', partner_id)]` oldu:
+  seçici compute'un seçebileceği kümeyi sunar (kişi müşteri kendisi dahil, teslimat
+  adresleri ve alt firmalar hariç); müşteri boşken liste boş gelir.
+- **Migration:** `migrations/19.0.2.9.3/post-migration.py` yalnızca `contact_id`'si
+  boş `field.operation` kayıtlarını recompute eder (`-u` stored computed alanı
+  yeniden hesaplamaz; elle seçilmiş kontaklara dokunulmaz) ve aynı kayıtlarda
+  stored `contact_mobile` aynasını da tazeler.
 - **Regresyon testleri:** `test_15_contact_computed_from_company_children`,
-  `test_16_contact_under_delivery_address_is_found`,
-  `test_17_contact_domain_follows_nested_contacts`.
+  `test_16_contact_under_delivery_address_is_found` (iki seviye alt adres),
+  `test_17_contact_domain_offers_what_the_compute_picks` (domain davranış testi:
+  firma, kişi müşteri, boş müşteri).
 
 ## [field_operation_api: 19.0.3.1.1] — 2026-12-25 — #142
 

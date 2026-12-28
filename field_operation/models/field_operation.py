@@ -341,21 +341,26 @@ class FieldOperation(models.Model):
         is ``contact``, so the search stops at the customer company itself and
         never looks at its contact children — a company customer stayed with no
         contact at all.  Contacts may also hang under a delivery address
-        (nested child), so both the address and the customer are scanned.  A
-        person partner falls back to itself, as before; a company never does.
+        (nested child, or a child of that child), so the whole subtree of the
+        address and of the customer is searched with ``child_of``, id order.
+        A person partner falls back to itself, as before; a company never does.
         """
         Partner = self.env["res.partner"]
         for base in (self.address_id, self.partner_id):
             if not base:
                 continue
-            contacts = base.child_ids.filtered(
-                lambda child: child.type == "contact" and not child.is_company
+            contact = Partner.search(
+                [
+                    ("id", "child_of", base.id),
+                    ("type", "=", "contact"),
+                    ("is_company", "=", False),
+                ],
+                order="id",
+                limit=1,
             )
-            if contacts:
-                return contacts.sorted("id")[:1]
-            if base.type == "contact" and not base.is_company:
-                return base
-        return Partner
+            if contact:
+                return contact
+        return Partner.browse()
 
     @api.depends("address_id.partner_latitude", "address_id.partner_longitude")
     def _compute_service_coordinates(self):
