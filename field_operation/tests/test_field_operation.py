@@ -403,3 +403,60 @@ class TestFieldOperation(TransactionCase):
         message = str(error.exception)
         self.assertIn("Batch Create Employee", message)
         self.assertIn("already assigned to job", message)
+
+    def test_15_contact_computed_from_company_children(self):
+        """A company customer keeps its child contact instead of an empty one.
+
+        ``address_get(["contact"])`` answered the customer company itself (a
+        company's ``type`` is ``contact``) and the compute then dropped it for
+        being a company: 10+ delivery addresses and two contact children still
+        left ``contact_id`` empty.
+        """
+        company = self.env["res.partner"].create(
+            {"name": "Contact Compute Company", "is_company": True}
+        )
+        address = self.env["res.partner"].create(
+            {"name": "Depo 1", "parent_id": company.id, "type": "delivery"}
+        )
+        first = self.env["res.partner"].create(
+            {"name": "Ahmet Bey", "parent_id": company.id, "type": "contact"}
+        )
+        self.env["res.partner"].create(
+            {"name": "Mehmet Bey", "parent_id": company.id, "type": "contact"}
+        )
+        operation = self.env["field.operation"].create(
+            {
+                "subject": "Company Contact",
+                "partner_id": company.id,
+                "address_id": address.id,
+            }
+        )
+        self.assertEqual(operation.contact_id, first)
+
+    def test_16_contact_under_delivery_address_is_found(self):
+        """A contact nested under a delivery address is found as well."""
+        company = self.env["res.partner"].create(
+            {"name": "Nested Contact Company", "is_company": True}
+        )
+        address = self.env["res.partner"].create(
+            {"name": "Depo 2", "parent_id": company.id, "type": "delivery"}
+        )
+        nested = self.env["res.partner"].create(
+            {"name": "Veli Bey", "parent_id": address.id, "type": "contact"}
+        )
+        operation = self.env["field.operation"].create(
+            {
+                "subject": "Nested Contact",
+                "partner_id": company.id,
+                "address_id": address.id,
+            }
+        )
+        self.assertEqual(operation.contact_id, nested)
+
+    def test_17_contact_domain_follows_nested_contacts(self):
+        """The contact field must offer nested contacts, not every company."""
+        view = self.env["field.operation"].get_view(view_type="form")
+        arch = etree.fromstring(view["arch"])
+        domain = arch.xpath("//field[@name='contact_id']")[0].get("domain")
+        self.assertIn("child_of", domain)
+        self.assertNotIn("False", domain)
